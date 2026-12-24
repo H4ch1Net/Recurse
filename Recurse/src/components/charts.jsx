@@ -170,3 +170,41 @@ export function BarList({ rows, format = (v) => `${Math.round(v * 100)}%`, empty
     </div>
   )
 }
+
+/**
+ * Hire readiness over time: one line, 0 to 100, with the latest value labelled.
+ * points: [{ day: 'yyyy-mm-dd', score }] in date order.
+ */
+export function ReadinessChart({ points }) {
+  const { show, hide, node } = useTooltip()
+  const width = 640
+  const height = 190
+  const pad = { top: 18, bottom: 26, left: 34, right: 44 }
+  const at = (day) => new Date(`${day}T12:00:00`).getTime()
+  const first = at(points[0].day)
+  const last = at(points[points.length - 1].day)
+  const top = Math.max(20, Math.ceil(Math.max(...points.map((p) => p.score)) / 20) * 20)
+  const x = (day) => pad.left + (last === first ? 1 : (at(day) - first) / (last - first)) * (width - pad.left - pad.right)
+  const y = (v) => pad.top + (1 - v / top) * (height - pad.top - pad.bottom)
+  const name = (day) => new Date(at(day)).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  const end = points[points.length - 1]
+  return (
+    <div className="chart-frame">
+      <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label={`Hire readiness from ${points[0].score}% on ${name(points[0].day)} to ${end.score}% on ${name(end.day)}`}>
+        {[0, top / 2, top].map((v) => (
+          <g key={v}>
+            <line x1={pad.left} x2={width - pad.right} y1={y(v)} y2={y(v)} stroke={v ? 'var(--rule)' : 'var(--rule-strong)'} />
+            <text x={pad.left - 8} y={y(v) + 4} textAnchor="end" className="chart-axis">{v}%</text>
+          </g>
+        ))}
+        <path d={points.map((p, i) => `${i ? 'L' : 'M'}${x(p.day).toFixed(1)} ${y(p.score).toFixed(1)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(end.day)} cy={y(end.score)} r="5" fill="var(--accent)" stroke="var(--card)" strokeWidth="2" />
+        <text x={x(end.day) + 10} y={y(end.score) + 4} className="chart-value">{end.score}%</text>
+        <text x={x(points[0].day)} y={height - 8} className="chart-axis">{points.length > 1 ? name(points[0].day) : ''}</text>
+        <text x={x(end.day)} y={height - 8} textAnchor="end" className="chart-axis">{name(end.day)}</text>
+        {points.map((p) => <circle key={p.day} cx={x(p.day)} cy={y(p.score)} r="12" fill="transparent" onMouseEnter={(e) => show(e, `${name(p.day)}: ${p.score}%`)} onMouseLeave={hide} />)}
+      </svg>
+      {node}
+    </div>
+  )
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, CircleX, Code, Eye, EyeOff, FlaskConical, Lightbulb, ListCollapse, MessageSquareText, RotateCcw, Target, TriangleAlert, Zap } from 'lucide-react'
 import { useApp } from '../state/context'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -17,6 +17,7 @@ import Activity from '../activities/Activity'
 import RecallBurst from '../components/RecallBurst'
 import ModeIcon from '../components/ModeIcon'
 import SectionContent from '../components/SectionContent'
+import QuickLesson from '../components/QuickLesson'
 
 /** Retrieval check at the end of a section (or a pretest at its start): answer before moving on. */
 function SectionCheck({ check, passed, onPass, pretest = false }) {
@@ -125,6 +126,7 @@ export default function Lesson() {
   const { packs, packMap, callNos, progress, settings, passCheck, markLessonRead, reachSection, recordActivity, toast, now, questionsReady } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
+  const [params, setParams] = useSearchParams()
   const pack = packMap.get(topicId)
   const mode = modeOf(settings)
   const [hideDefinitions, setHideDefinitions] = useState(mode.id === 'explainer')
@@ -236,6 +238,11 @@ export default function Lesson() {
     )
   }
 
+  // Question-first by default. Links to a section, and anyone who asks, get the full text.
+  if (settings.lessonFlow === 'quick' && params.get('view') !== 'full' && !location.hash) {
+    return <div className="page quick-page"><QuickLesson pack={pack} lesson={lesson} onFull={() => setParams({ view: 'full' })} /></div>
+  }
+
   const total = lesson.sections.length
   const stepped = settings.lessonFlow !== 'scroll'
   const lastPassed = Math.max(-1, ...Object.keys(topic.checks || {}).map(Number).filter((i) => topic.checks[i]))
@@ -268,7 +275,7 @@ export default function Lesson() {
   }
   const onActivity = (index, result) => {
     const xp = recordActivity(pack.id, index, result)
-    if (xp > 3) toast(`Activity complete · +${xp} XP`, { tone: 'good' })
+    if (xp > 3) toast(`Activity complete · +${xp} m`, { tone: 'good' })
   }
 
   const finishActions = []

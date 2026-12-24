@@ -1,19 +1,31 @@
 // Recurse service worker.
 // Navigations: network first, falling back to the cached app shell when offline.
 // Hashed build assets: cache first (their names change whenever content changes).
-// Bump VERSION to drop old caches.
-const VERSION = 'v6'
+// The build stamps VERSION and lists its files in precache.json, so after one online visit the
+// whole app opens offline. Long lesson texts are cached as they are opened.
+const VERSION = '__BUILD__'
 const CACHE = `recurse-${VERSION}`
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg']
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/pwa-192.png']
+
+async function precache() {
+  const cache = await caches.open(CACHE)
+  await cache.addAll(SHELL)
+  try {
+    const files = await (await fetch('/precache.json', { cache: 'no-store' })).json()
+    await Promise.allSettled(files.map((file) => cache.add(file)))
+  } catch {
+    // Offline or missing list: files are cached one by one as they are used.
+  }
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
+  event.waitUntil(precache().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('recurse-') && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   )
 })
@@ -28,8 +40,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put('/index.html', copy))
+          if (response.ok) {
+            const copy = response.clone()
+            caches.open(CACHE).then((cache) => cache.put('/index.html', copy))
+          }
           return response
         })
         .catch(() => caches.match('/index.html'))
@@ -41,7 +55,9 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached
       return fetch(request).then((response) => {
-        if (response.ok || response.type === 'opaque') {
+        // A missing file answered with the app's HTML must never be cached as a script.
+        const html = (response.headers.get('content-type') || '').includes('text/html')
+        if (response.ok && !html) {
           const copy = response.clone()
           caches.open(CACHE).then((cache) => cache.put(request, copy))
         }

@@ -55,7 +55,7 @@ export default function ProjectPage() {
   const finish = () => {
     updateProject(project.id, { status: 'done', repo: repo.trim(), demo: demo.trim(), notes, rubric })
     feedbackComplete({ big: true })
-    toast('Project finished · +250 XP', { tone: 'good', duration: 5000 })
+    toast('Project finished · +250 m', { tone: 'good', duration: 5000 })
   }
   const copyBullet = async () => {
     try {

@@ -1,8 +1,9 @@
-// Visual feedback: particle bursts, confetti, floating "+XP" text and a gentle shake.
+// Visual feedback: particle bursts, confetti, floating "+12 m" text and a gentle shake.
 // Framework-free so pages, widgets and the study screen can all call it directly.
 // Effects levels: 'full' (everything), 'calm' (no particles or shake, small text pops),
 // 'off'. Reduced-motion users get 'calm' even when 'full' is chosen.
 import { sfx } from './sfx'
+import { haptic } from './haptics'
 
 let level = 'full'
 
@@ -152,7 +153,7 @@ export function celebrate({ big = false } = {}) {
 
 // ---- DOM effects ------------------------------------------------------------------
 
-/** Float a short label (like "+12 XP") up from an element. */
+/** Float a short label (like "+12 m") up from an element. */
 export function floatText(el, text, { tone = 'accent' } = {}) {
   if (effectsLevel() === 'off' || typeof document === 'undefined') return
   const { x, y } = centerOf(el)
@@ -186,19 +187,22 @@ export function pop(el) {
 /** Right answer: chime, sparks from the element, a pop. Combos get louder and bigger. */
 export function feedbackCorrect(el, { combo = 0, xp = null } = {}) {
   sfx.correct(combo)
+  haptic.good()
   pop(el)
   burstFrom(el, { kind: combo >= 5 ? 'stars' : 'sparks', count: Math.min(14 + combo * 4, 40), power: 1 + Math.min(combo, 6) * 0.08 })
-  if (xp) floatText(el, `+${xp} XP`, { tone: 'good' })
+  if (xp) floatText(el, `+${xp} m`, { tone: 'good' })
 }
 
 export function feedbackWrong(el) {
   sfx.wrong()
+  haptic.bad()
   shake(el)
 }
 
 /** A finished goal: lab check, activity goal, lesson check. */
 export function feedbackSuccess(el, label) {
   sfx.success()
+  haptic.good()
   pop(el)
   burstFrom(el, { kind: 'stars', count: 22 })
   if (label) floatText(el, label, { tone: 'good' })
@@ -207,5 +211,6 @@ export function feedbackSuccess(el, label) {
 /** A finished session, quiz, lab or path stage. */
 export function feedbackComplete({ big = false } = {}) {
   sfx.complete()
+  haptic.big()
   celebrate({ big })
 }

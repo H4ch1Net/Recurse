@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Check, Code, FileCheck2, FlaskConical, MessagesSquare, MousePointerClick, Repeat, Shuffle, Terminal, Timer, Wrench } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Code, FileCheck2, FlaskConical, MessagesSquare, MousePointerClick, Repeat, Shuffle, Terminal, Timer, Wrench, Zap } from 'lucide-react'
 import { useApp } from '../state/context'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { ACTIVITY_GROUPS } from '../activities/catalog'
@@ -9,12 +9,13 @@ import { COLLECTIONS, getCollection } from '../lib/collections'
 import { ALL_CHALLENGES, CONSOLE_LABS, duePractice, stageChallengeIds } from '../lib/practice'
 import { formatRelative } from '../lib/dates'
 import { dueSummary } from '../lib/session'
+import { currentLadder, ladderProgress, DRILL_TOTAL } from '../lib/ladders'
 
 const TABS = [
-  { id: 'labs', label: 'Console labs', icon: Terminal },
-  { id: 'challenges', label: 'Coding challenges', icon: Code },
+  { id: 'challenges', label: 'Coding', icon: Code },
   { id: 'activities', label: 'Simulators', icon: MousePointerClick },
-  { id: 'quizzes', label: 'Quizzes and recall', icon: FileCheck2 }
+  { id: 'quizzes', label: 'Recall', icon: FileCheck2 },
+  { id: 'labs', label: 'Cisco labs', icon: Terminal }
 ]
 
 const DIFFICULTY_ORDER = { starter: 0, easy: 0, core: 1, medium: 1, challenge: 2, hard: 2 }
@@ -24,7 +25,6 @@ function Due({ list, now }) {
   return (
     <section className="card roomy due-practice" aria-labelledby="redo-title">
       <div className="catalog-head"><span className="callno" id="redo-title"><Repeat size={13} /> Due for a redo</span><span className="stamp">{list.length} due</span></div>
-      <p className="small muted">Skills fade like facts do. These come back on the same spaced schedule as your cards, so a lab you passed last month gets one more run before it slips.</p>
       <div className="row wrap" style={{ gap: 8 }}>
         {list.slice(0, 8).map((item) => (
           <Link key={`${item.kind}:${item.id}`} to={item.to} className="lab-chip due">
@@ -101,7 +101,6 @@ function Challenges({ practice, pathFilter, stageFilter }) {
         <p className="small muted">Rehearse the real thing: a coding interview, an online assessment or behavioral questions, on a clock with no hints. Then score yourself on the rubric interviewers use.</p>
       </Link>
       <div className="row between wrap">
-        <p className="small muted" style={{ maxWidth: '62ch' }}>Real problems, solved in JavaScript or Python and checked against hidden tests, the way online assessments work. Hints come in stages; the reference solution and its complexity unlock when you are done.</p>
         <span className="chip good"><Check size={12} /> {solved} / {list.length} solved</span>
       </div>
       {path && (
@@ -140,7 +139,6 @@ function Activities({ practice }) {
   const groups = Object.entries(ACTIVITY_GROUPS).map(([id, label]) => ({ id, label, items: AVAILABLE_ACTIVITIES.filter((a) => a.group === id && a.type !== 'challenge') })).filter((g) => g.items.length)
   return (
     <div className="stack-lg">
-      <p className="small muted" style={{ maxWidth: '62ch' }}>Every interactive simulator from the lessons, as a sandbox. Each has a goal; reaching it counts toward your progress.</p>
       {groups.map((g) => (
         <section key={g.id}>
           <div className="section-head"><h2 className="section-title">{g.label}</h2><span className="callno">{g.items.length}</span></div>
@@ -212,22 +210,57 @@ function Quizzes() {
   )
 }
 
+/** Train: pick a way to practice. Coding first, then talking, then everything else. */
+function Hub({ practice, due, now }) {
+  const ladder = currentLadder(practice)
+  const climb = ladder && ladderProgress(ladder, practice)
+  const cleared = Object.keys(practice.drills || {}).length
+  const solved = Object.keys(practice.challenges || {}).length
+  const mocks = (practice.interviews || []).length
+  const more = [
+    { to: '/practice?tab=quizzes', icon: Shuffle, title: 'Quick recall', note: 'Cards and quizzes' },
+    { to: '/practice/activity/sql-lab', icon: FileCheck2, title: 'SQL lab', note: 'Real queries, real data' },
+    { to: '/practice?tab=activities', icon: MousePointerClick, title: 'Simulators', note: 'See algorithms run' },
+    { to: '/practice?tab=labs', icon: Terminal, title: 'Cisco labs', note: `${CONSOLE_LABS.length} console labs` }
+  ]
+  return (
+    <div className="page train-page">
+      <h1 className="page-title">Train</h1>
+      <Link to="/drills/run" className="train-main">
+        <span className="grow">
+          <span className="train-kicker"><Zap size={14} /> Pattern drills, {cleared} of {DRILL_TOTAL}</span>
+          <span className="train-title">{ladder ? ladder.title : 'All clear'}</span>
+          <span className="small">{climb ? `${climb.cleared} of ${climb.drills} cleared. Five quick ones.` : 'Run the old ones again.'}</span>
+        </span>
+        <span className="train-go" aria-hidden="true"><ArrowRight size={22} /></span>
+      </Link>
+      <Link to="/drills" className="small train-all">See every pattern <ArrowRight size={14} /></Link>
+      <div className="train-pair">
+        <Link to="/practice?tab=challenges" className="panel panel-link train-card"><Code size={22} /><span className="panel-title">Write code</span><span className="xsmall subtle">{solved} of {ALL_CHALLENGES.length} solved</span></Link>
+        <Link to="/practice/interview" className="panel panel-link train-card"><MessagesSquare size={22} /><span className="panel-title">Mock interview</span><span className="xsmall subtle">{mocks ? `${mocks} done` : 'On a clock, no hints'}</span></Link>
+      </div>
+      {due.length > 0 && <Due list={due} now={now} />}
+      <div className="train-more">
+        {more.map(({ to, icon: Icon, title, note }) => (
+          <Link key={to} to={to} className="train-row"><Icon size={18} /><span className="grow"><span className="list-title">{title}</span><span className="xsmall subtle">{note}</span></span><ArrowRight size={16} /></Link>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function Practice() {
-  useDocumentTitle('Practice')
+  useDocumentTitle('Train')
   const { practice, now } = useApp()
   const [params, setParams] = useSearchParams()
-  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'labs'
+  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : null
   const due = duePractice(practice, now)
+  if (!tab) return <Hub practice={practice} due={due} now={now} />
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Practice</h1>
-          <p className="page-sub">Hands-on work that proves you can do it, not just recognize it: Cisco console labs, coding challenges, simulators and timed exams.</p>
-        </div>
-      </div>
-      <Due list={due} now={now} />
-      <div className="tabs" role="tablist" aria-label="Practice types" style={{ marginTop: due.length ? 'var(--s-6)' : 0 }}>
+      <Link to="/practice" className="back-link small"><ChevronLeft size={16} /> Train</Link>
+      <h1 className="page-title practice-title">{TABS.find((t) => t.id === tab).label}</h1>
+      <div className="tabs" role="tablist" aria-label="Practice types">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setParams({ tab: id }, { replace: true })}>
             <Icon size={14} style={{ verticalAlign: '-2px' }} /> {label}

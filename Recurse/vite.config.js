@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -112,8 +113,31 @@ function challengeIndex() {
   }
 }
 
+/**
+ * Offline support: list the built files for the service worker to fetch ahead, and stamp it with
+ * a version that changes with every build. Lesson texts are left out; they are cached when opened.
+ */
+function precacheList() {
+  return {
+    name: 'recurse-precache',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      const lessons = new Set(readdirSync(PACK_DIR).map((f) => f.replace(/\.json$/, '')))
+      const files = Object.values(bundle)
+        .filter((f) => /\.(js|css|woff2)$/.test(f.fileName) && !lessons.has(f.name) && !/(cyrillic|greek|vietnamese)/.test(f.fileName))
+        .map((f) => `/${f.fileName}`)
+        .sort()
+      writeFileSync(join(options.dir, 'precache.json'), JSON.stringify(files))
+      const index = Object.values(bundle).find((f) => f.fileName === 'index.html')?.source || ''
+      const build = createHash('sha256').update(files.join()).update(String(index)).digest('hex').slice(0, 12)
+      const worker = join(options.dir, 'sw.js')
+      writeFileSync(worker, readFileSync(worker, 'utf8').replace('__BUILD__', build))
+    }
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), packIndex(), questionBank(), challengeIndex()],
+  plugins: [react(), packIndex(), questionBank(), challengeIndex(), precacheList()],
   define: {
     __APP_VERSION__: JSON.stringify(version)
   },
@@ -127,7 +151,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'questions', test: /virtual:question-bank/ },
-            { name: 'library', test: /virtual:(pack|challenge)-index|src[\\/]data[\\/](collections|projects)[\\/]/ },
+            { name: 'library', test: /virtual:(pack|challenge)-index|src[\\/]data[\\/]((collections|projects)[\\/]|ladders)/ },
             { name: 'highlight', test: /node_modules[\\/]highlight\.js/ },
             { name: 'vendor', test: /node_modules/ }
           ]

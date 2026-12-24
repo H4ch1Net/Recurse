@@ -6,7 +6,8 @@ import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
 import Toasts from './components/Toasts'
 import QuestionGate from './components/QuestionGate'
-import Today from './pages/Today'
+import Mission from './pages/Mission'
+import DrillRun from './pages/DrillRun'
 import Library from './pages/Library'
 import Topic from './pages/Topic'
 import Lesson from './pages/Lesson'
@@ -15,6 +16,9 @@ import Complete from './pages/Complete'
 import NotFound from './pages/NotFound'
 
 // Less frequently visited screens load on demand.
+const Career = lazy(() => import('./pages/Career'))
+const Drills = lazy(() => import('./pages/Drills'))
+const LadderPage = lazy(() => import('./pages/Drills').then((m) => ({ default: m.LadderPage })))
 const Explain = lazy(() => import('./pages/Explain'))
 const Stats = lazy(() => import('./pages/Stats'))
 const Settings = lazy(() => import('./pages/Settings'))
@@ -44,6 +48,11 @@ const VisualGallery = import.meta.env.DEV ? lazy(() => import('./pages/VisualGal
 function StudyRoute() {
   const location = useLocation()
   return <QuestionGate page><Study key={location.key} /></QuestionGate>
+}
+
+function DrillRoute() {
+  const location = useLocation()
+  return <DrillRun key={location.key} />
 }
 
 /** A fresh quiz for every navigation, like the study screen. */
@@ -79,10 +88,14 @@ function Routed() {
         <Route path="/welcome" element={<Suspense fallback={null}><Onboarding /><Toasts /></Suspense>} />
         <Route path="/study/:kind" element={<><StudyRoute /><Toasts placement="top" /></>} />
         <Route path="/study/:kind/:topicId" element={<><StudyRoute /><Toasts placement="top" /></>} />
+        <Route path="/drills/run" element={<><DrillRoute /><Toasts placement="top" /></>} />
         <Route path="/quiz/run" element={<Suspense fallback={null}><QuizRun /><Toasts placement="top" /></Suspense>} />
         <Route path="/practice/interview/run" element={<Suspense fallback={null}><MockInterviewRun /><Toasts placement="top" /></Suspense>} />
         <Route element={<Layout />}>
-          <Route index element={<Today />} />
+          <Route index element={<Mission />} />
+          <Route path="drills" element={<Drills />} />
+          <Route path="drills/:ladderId" element={<LadderPage />} />
+          <Route path="career" element={<Career />} />
           <Route path="library" element={<Library />} />
           <Route path="glossary" element={<Glossary />} />
           {VisualGallery && <Route path="dev/visuals" element={<VisualGallery />} />}

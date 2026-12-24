@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ClipboardCopy, Code, Download, ExternalLink, FolderGit2, Hammer, Terminal, Trophy } from 'lucide-react'
+import { Check, ClipboardCopy, Code, Download, ExternalLink, FolderGit2, Hammer, Orbit, Terminal, Trophy } from 'lucide-react'
 import { useApp } from '../state/context'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { PROJECTS } from '../lib/practice'
@@ -12,6 +12,7 @@ const STATUS = { planned: 'Planned', active: 'In progress', done: 'Finished' }
 
 // Project tracks in display order; any track not listed here falls into "Other projects".
 const TRACKS = [
+  { id: 'space', title: 'Space and robotics projects', icon: Orbit },
   { id: 'swe', title: 'Software engineering projects', icon: Code },
   { id: 'web', title: 'Web development projects', icon: Code },
   { id: 'python', title: 'Python projects', icon: Code },

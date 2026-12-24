@@ -2,7 +2,7 @@
 // (private mode) or hold data from an older version of the app.
 import { dayKey } from './dates'
 
-export const STORAGE_VERSION = 2
+export const STORAGE_VERSION = 3
 
 export const KEYS = {
   version: 'recurse_version',
@@ -13,7 +13,8 @@ export const KEYS = {
   settings: 'recurse_settings',
   communityPacks: 'recurse_community_packs',
   lastSession: 'recurse_last_session',
-  practice: 'recurse_practice'
+  practice: 'recurse_practice',
+  journey: 'recurse_journey'
 }
 
 const LEGACY_PREFIX = 'syntaxiq_'
@@ -53,13 +54,17 @@ export const DEFAULTS = {
     learningMode: 'balanced',
     popQuiz: 'sometimes',
     warmups: true,
-    lessonFlow: 'steps'
+    lessonFlow: 'quick',
+    missionMinutes: 20,
+    haptics: true
   },
   communityPacks: [],
   lastSession: null,
   // Labs, coding challenges, projects and exams. Labs and challenges carry an FSRS card
   // so they come back for a redo on a spaced schedule, like question cards.
-  practice: { labs: {}, challenges: {}, projects: {}, exams: [], activities: {}, interviews: [] }
+  practice: { labs: {}, challenges: {}, projects: {}, exams: [], activities: {}, interviews: [], drills: {} },
+  // The daily mission, the path to hired and the application list (see lib/journey.js).
+  journey: { checklist: {}, apps: [], mission: null, missionDays: {}, snapshots: {}, careerDay: null, seen: 0 }
 }
 
 const clone = (value) => JSON.parse(JSON.stringify(value))
@@ -137,10 +142,20 @@ export function loadCommunityPacks() {
 export function loadPractice() {
   const value = read(KEYS.practice)
   const practice = { ...clone(DEFAULTS.practice), ...(isObject(value) ? value : {}) }
-  for (const key of ['labs', 'challenges', 'projects', 'activities']) if (!isObject(practice[key])) practice[key] = {}
+  for (const key of ['labs', 'challenges', 'projects', 'activities', 'drills']) if (!isObject(practice[key])) practice[key] = {}
   if (!Array.isArray(practice.exams)) practice.exams = []
   if (!Array.isArray(practice.interviews)) practice.interviews = []
   return practice
+}
+
+export function loadJourney() {
+  const value = read(KEYS.journey)
+  const journey = { ...clone(DEFAULTS.journey), ...(isObject(value) ? value : {}) }
+  for (const key of ['checklist', 'missionDays', 'snapshots']) if (!isObject(journey[key])) journey[key] = {}
+  if (!Array.isArray(journey.apps)) journey.apps = []
+  journey.apps = journey.apps.filter((a) => isObject(a) && a.id && a.company)
+  if (!Array.isArray(journey.mission?.steps)) journey.mission = null
+  return journey
 }
 
 export function loadLastSession() {
@@ -156,7 +171,8 @@ export const save = {
   settings: (v) => write(KEYS.settings, v),
   communityPacks: (v) => write(KEYS.communityPacks, v),
   lastSession: (v) => write(KEYS.lastSession, v),
-  practice: (v) => write(KEYS.practice, v)
+  practice: (v) => write(KEYS.practice, v),
+  journey: (v) => write(KEYS.journey, v)
 }
 
 export function loadAll() {
@@ -168,7 +184,8 @@ export function loadAll() {
     settings: loadSettings(),
     communityPacks: loadCommunityPacks(),
     lastSession: loadLastSession(),
-    practice: loadPractice()
+    practice: loadPractice(),
+    journey: loadJourney()
   }
 }
 
@@ -262,6 +279,11 @@ export function migrateStorage() {
         ai: read(KEYS.ai)
       })
       for (const [name, value] of Object.entries(migrated)) save[name](value)
+    }
+    // Version 3 made the short, question-first lesson the normal one.
+    if (hasData && version < 3) {
+      const settings = read(KEYS.settings)
+      if (isObject(settings) && settings.lessonFlow === 'steps') save.settings({ ...settings, lessonFlow: 'quick' })
     }
     write(KEYS.version, STORAGE_VERSION)
   } catch {

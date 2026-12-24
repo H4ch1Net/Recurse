@@ -13,6 +13,9 @@ import { sfx } from '../lib/sfx'
 import { celebrate } from '../lib/juice'
 import { modeOf } from '../lib/approaches'
 import ModeIcon from '../components/ModeIcon'
+import InstallCard from '../components/InstallCard'
+import { MISSION_LENGTHS } from '../lib/journey'
+import { haptic } from '../lib/haptics'
 
 /** A miniature of a theme: page, card, accent bar and two lines of text. */
 function ThemeSwatch({ theme }) {
@@ -126,11 +129,20 @@ export default function Settings() {
       </div>
 
       <div className="stack-lg">
+        <section className="settings-section" aria-labelledby="s-app">
+          <h2 className="section-title" id="s-app">App</h2>
+          <Row label="Mission length" hint="How long the daily mission should take.">
+            <div className="segmented" role="group" aria-label="Mission length">
+              {MISSION_LENGTHS.map((l) => <button key={l.minutes} type="button" aria-pressed={settings.missionMinutes === l.minutes} onClick={() => updateSettings({ missionMinutes: l.minutes })}>{l.label}</button>)}
+            </div>
+          </Row>
+          <div className="setting-block"><InstallCard always /></div>
+        </section>
         <section className="settings-section" aria-labelledby="s-appearance">
           <h2 className="section-title" id="s-appearance">Appearance</h2>
           <div className="setting-block">
             <div className="label">Theme</div>
-            <div className="hint">System switches between Paper and Ink with your device.</div>
+            <div className="hint">System switches between Day and Night with your device.</div>
             <div className="theme-grid" role="radiogroup" aria-label="Theme">
               <button type="button" role="radio" aria-checked={settings.theme === 'system'} className="theme-option" onClick={() => updateSettings({ theme: 'system' })}>
                 <span className="theme-preview split" aria-hidden="true">
@@ -188,7 +200,10 @@ export default function Settings() {
               </div>
             </Row>
           )}
-          <Row label="Visual effects" hint="Sparks, confetti and floating XP. Calm keeps small animations only. Reduced-motion devices always get Calm.">
+          <Row label="Vibration" hint="A small buzz on answers, on phones that support it." htmlFor="haptics">
+            <Switch id="haptics" checked={settings.haptics !== false} onChange={(v) => { updateSettings({ haptics: v }); if (v) setTimeout(() => haptic.tap(), 30) }} label="Vibration" />
+          </Row>
+          <Row label="Visual effects" hint="Sparks, confetti and floating meters. Calm keeps small animations only. Reduced-motion devices always get Calm.">
             <div className="segmented" role="group" aria-label="Visual effects">
               {[['full', 'Full'], ['calm', 'Calm'], ['off', 'Off']].map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={settings.effects === id} onClick={() => { updateSettings({ effects: id }); if (id === 'full') setTimeout(() => celebrate(), 30) }}>{label}</button>
@@ -209,10 +224,10 @@ export default function Settings() {
               ))}
             </div>
           </Row>
-          <Row label="Lesson layout" hint="One section at a time keeps each step short: read, answer, then continue. You can still open the whole lesson from any lesson.">
+          <Row label="Lesson layout" hint="Questions first asks, then explains in a line or two. The full text is always one tap away.">
             <div className="segmented" role="group" aria-label="Lesson layout">
-              {[['steps', 'One section at a time'], ['scroll', 'Whole lesson']].map(([id, label]) => (
-                <button key={id} type="button" aria-pressed={(settings.lessonFlow || 'steps') === id} onClick={() => updateSettings({ lessonFlow: id })}>{label}</button>
+              {[['quick', 'Questions first'], ['steps', 'Section by section'], ['scroll', 'Full page']].map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={(settings.lessonFlow || 'quick') === id} onClick={() => updateSettings({ lessonFlow: id })}>{label}</button>
               ))}
             </div>
           </Row>
@@ -223,7 +238,7 @@ export default function Settings() {
 
         <section className="settings-section" aria-labelledby="s-study">
           <h2 className="section-title" id="s-study">Study</h2>
-          <Row label="Daily goal" hint="Reviews per day. Shown in the header and on Today." htmlFor="goal">
+          <Row label="Daily goal" hint="Reviews per day." htmlFor="goal">
             <NumberInput key={settings.dailyGoal} id="goal" value={settings.dailyGoal} min={5} max={500} onChange={(v) => updateSettings({ dailyGoal: v })} suffix="reviews" />
           </Row>
           <Row label="New cards per day" hint="How many unseen cards the daily review introduces. Studying a topic directly is not limited." htmlFor="newPerDay">

@@ -386,7 +386,7 @@ export function InterviewReview({ session, setSession, onClose }) {
     })
     xp += record.xp
     finishUp()
-    toast(`Mock interview saved · +${xp} XP`, { tone: 'good' })
+    toast(`Mock interview saved · +${xp} m`, { tone: 'good' })
     navigate(`/practice/interview/result/${record.id}`, { replace: true })
   }
 
@@ -467,7 +467,7 @@ export function InterviewReview({ session, setSession, onClose }) {
       {confirmDiscard && (
         <Modal
           title="Discard this interview?"
-          description="Nothing is saved and no XP is awarded. Your notes and code from this mock are deleted."
+          description="Nothing is saved and no distance is added. Your notes and code from this mock are deleted."
           onClose={() => setConfirmDiscard(false)}
           actions={
             <>
@@ -503,7 +503,7 @@ export default function MockInterviewResult() {
   })
   const result = { score: typeof record.score === 'number' ? record.score : null, verdict: record.verdict }
   const solved = (record.problems || []).filter((p) => p.best?.allPassed).length
-  const extra = [format === 'behavioral' ? `${answers.length} questions` : `${solved} of ${(record.problems || []).length} solved`, `+${record.xp || 0} XP`, formatRelative(record.date, now)].join(' · ')
+  const extra = [format === 'behavioral' ? `${answers.length} questions` : `${solved} of ${(record.problems || []).length} solved`, `+${record.xp || 0} m`, formatRelative(record.date, now)].join(' · ')
   const topics = [...new Set((record.problems || []).map((p) => p.topic || getChallenge(p.id)?.topic).filter((id) => id && packMap.has(id)))]
 
   return (

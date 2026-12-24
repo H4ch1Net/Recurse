@@ -84,8 +84,8 @@ export default function Explain() {
     const xp = recordFeynman(pack.id, { text: fullText, words: fullText.split(/\s+/).filter(Boolean).length, score, ai: aiGraded, seconds: elapsedSince(startedAt.current), rounds: allRounds.length, audience })
     setFinished({ score, xp, gotIt: score >= 85 })
     if (score >= 85) feedbackComplete({ big: true })
-    else feedbackSuccess(resultRef.current, `+${xp} XP`)
-    toast(`Explanation saved · +${xp} XP`, { tone: 'good' })
+    else feedbackSuccess(resultRef.current, `+${xp} m`)
+    toast(`Explanation saved · +${xp} m`, { tone: 'good' })
   }
 
   const submitAI = async () => {

@@ -33,10 +33,10 @@ function topicMemory(topic, now) {
 }
 
 /** Build the queue and snapshot the "before" numbers the summary compares against. */
-function startSession({ kind, topicId, pathId, packs, packMap, progress, settings, stats }) {
+function startSession({ kind, topicId, pathId, size, packs, packMap, progress, settings, stats }) {
   const now = new Date()
   const collection = pathId ? getCollection(pathId) : null
-  const built = buildSession({ kind, topicId, topicIds: collection?.packIds, packs, progress, settings, stats, now })
+  const built = buildSession({ kind, topicId, topicIds: collection?.packIds, packs, progress, settings: size ? { ...settings, sessionSize: size } : settings, stats, now })
   if (collection) built.title = `${collection.name} review`
   const memoryBefore = {}
   const masteryBefore = {}
@@ -83,7 +83,7 @@ export default function Study() {
   const pathId = params.get('path')
   const navigate = useNavigate()
   const { packs, packMap, callNos, progress, settings, stats, now, recordReview, undoReview, finishSession, toast } = useApp()
-  const [session] = useState(() => startSession({ kind, topicId, pathId, packs, packMap, progress, settings, stats }))
+  const [session] = useState(() => startSession({ kind, topicId, pathId, size: Math.min(50, Math.max(0, Number(params.get('n')) || 0)), packs, packMap, progress, settings, stats }))
   const pack0 = topicId ? packMap.get(topicId) : null
   const needsLessonPrompt = kind === 'topic' && pack0?.lesson && !progress[topicId]?.lessonRead && !Object.keys(progress[topicId]?.cards || {}).length
   const [skipLesson, setSkipLesson] = useState(false)
@@ -210,7 +210,7 @@ export default function Study() {
       setCombo(nextCombo)
       setBestCombo((b) => Math.max(b, nextCombo))
     }
-    if (earned && from) floatText(from, `+${earned} XP`, { tone: correct ? 'good' : 'accent' })
+    if (earned && from) floatText(from, `+${earned} m`, { tone: correct ? 'good' : 'accent' })
     const level = levelFromXp(session.xpBefore + xp)
     if (levelFromXp(session.xpBefore + xp + earned) > level) {
       setTimeout(() => {
@@ -238,7 +238,7 @@ export default function Study() {
     cardStart.current = nowMs()
   }
 
-  /** Leave the session: back to where the learner came from, or Today when opened directly. */
+  /** Leave the session: back to where the learner came from, or the mission when opened directly. */
   function leave() {
     if (window.history.state?.idx > 0) navigate(-1)
     else navigate('/')
@@ -308,7 +308,7 @@ export default function Study() {
             action={
               <div className="row wrap" style={{ justifyContent: 'center' }}>
                 <Link to="/paths" className="btn btn-primary">Pick a path</Link>
-                <Link to="/" className="btn">Back to Today</Link>
+                <Link to="/" className="btn">Back to the mission</Link>
               </div>
             }
           >

@@ -53,7 +53,7 @@ export default function QuizResult() {
                 ? exam.score >= 85 ? 'Excellent recall.' : exam.score >= 65 ? 'Good, with a few gaps worth reviewing.' : 'The misses below are now scheduled to come back soon.'
                 : pass ? `At or above the ${exam.pass}% target. Keep taking exams to make sure it is consistent.` : `The target is ${exam.pass}%. The domains below show where to focus.`}
             </p>
-            <p className="xsmall subtle">{formatDuration(exam.seconds)} · +{exam.xp} XP · every answer updated your review schedule</p>
+            <p className="xsmall subtle">{formatDuration(exam.seconds)} · +{exam.xp} m · every answer updated your review schedule</p>
           </div>
         </div>
         {exam.byGroup?.length > 1 && (

@@ -4,8 +4,10 @@
 // text in the accent color stays readable on both light and dark cards.
 
 export const THEMES = [
-  { id: 'light', label: 'Paper', mode: 'light', blurb: 'Warm cardstock and ink', swatch: ['#f2eee4', '#fdfbf6', '#2843c4', '#1c1a15'] },
-  { id: 'dark', label: 'Ink', mode: 'dark', blurb: 'The library after hours', swatch: ['#14130f', '#1c1a16', '#8fa1ff', '#ece6d8'] },
+  { id: 'light', label: 'Day', mode: 'light', blurb: 'Bright and matte', swatch: ['#e9ebe8', '#f9faf8', '#c2410c', '#14181a'] },
+  { id: 'dark', label: 'Night', mode: 'dark', blurb: 'Lights down, orange up', swatch: ['#0c0e10', '#15181b', '#ff7a3d', '#eef0ec'] },
+  { id: 'paper', label: 'Paper', mode: 'light', blurb: 'The original cardstock', swatch: ['#f2eee4', '#fdfbf6', '#2843c4', '#1c1a15'] },
+  { id: 'ink', label: 'Ink', mode: 'dark', blurb: 'The original, after hours', swatch: ['#14130f', '#1c1a16', '#8fa1ff', '#ece6d8'] },
   { id: 'midnight', label: 'Midnight', mode: 'dark', blurb: 'Deep navy, cool blue', swatch: ['#0b1020', '#121a2e', '#7c9cff', '#e6eaf5'] },
   { id: 'terminal', label: 'Terminal', mode: 'dark', blurb: 'Green phosphor console', swatch: ['#070a08', '#0c120e', '#3ddc84', '#d4f7dd'] },
   { id: 'nebula', label: 'Nebula', mode: 'dark', blurb: 'Violet night sky', swatch: ['#120d1e', '#1a1429', '#b794f6', '#ede8fb'] },

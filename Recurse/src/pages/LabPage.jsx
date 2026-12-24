@@ -29,7 +29,7 @@ export default function LabPage() {
       solutionUsed: score < 0.5,
       seconds: result.seconds || 0
     })
-    toast(`Lab passed · +${xp} XP`, { tone: 'good' })
+    toast(`Lab passed · +${xp} m`, { tone: 'good' })
   }
 
   return (

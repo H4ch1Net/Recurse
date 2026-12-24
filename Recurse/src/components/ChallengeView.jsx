@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
+  Blocks,
   Check,
   CircleAlert,
   Clock,
@@ -17,6 +18,8 @@ import {
 } from 'lucide-react'
 import CodeEditor from './CodeEditor'
 import CodeBlock from './CodeBlock'
+import BlockBuilder from './BlockBuilder'
+import { MAX_BLOCKS, solutionLines } from '../lib/blocks'
 import RichText, { Inline } from './RichText'
 import { getChallenge, loadChallenge } from '../lib/challenges'
 import { effectsLevel, feedbackComplete, feedbackCorrect, feedbackWrong } from '../lib/juice'
@@ -145,7 +148,7 @@ function ChallengeWorkspace({
     const stored = readStorage(LANGUAGE_KEY)
     if (languages.includes(preferred)) return preferred
     if (languages.includes(stored)) return stored
-    return languages[0] || 'javascript'
+    return languages.includes('python') ? 'python' : languages[0] || 'javascript'
   })
   const [drafts, setDrafts] = useState(() =>
     Object.fromEntries(languages.map((lang) => [lang, readStorage(draftKey(challenge.id, lang, draftScope)) ?? starterFor(challenge, lang)]))
@@ -164,6 +167,7 @@ function ChallengeWorkspace({
   const [solutionLanguage, setSolutionLanguage] = useState(language)
   const [unlocked, setUnlocked] = useState(() => new Set())
   const [confirmReset, setConfirmReset] = useState(false)
+  const [building, setBuilding] = useState(false)
   const [announce, setAnnounce] = useState('')
   const python = usePythonStatus()
 
@@ -187,6 +191,9 @@ function ChallengeWorkspace({
   const hiddenCount = selectTests(challenge, 'all').length - visibleCount
   const running = run?.status === 'running'
   const canSeeSolution = solved || failedSubmits >= SOLUTION_UNLOCK_SUBMITS
+  // A step between reading and a blank page: arrange the lines. It counts as having had help.
+  const blockCode = !hideSolution && !locked ? challenge.solution?.[language] : null
+  const canBuild = Boolean(blockCode) && solutionLines(blockCode).length <= MAX_BLOCKS
   const mod = modKey()
 
   // Timer for onSolved, cleanup on leave. (The parent remounts this per challenge id.)
@@ -229,6 +236,7 @@ function ChallengeWorkspace({
     setSelected(null)
     setErrorLine(null)
     setConfirmReset(false)
+    setBuilding(false)
     sfx.tap()
     if (next === 'python') loadPython().catch(() => {})
   }
@@ -276,7 +284,7 @@ function ChallengeWorkspace({
     feedbackComplete({ big: true })
     const parts = [`Solved in ${LANGUAGE_LABELS[language]}`]
     if (info.hintsUsed) parts.push(`with ${info.hintsUsed} hint${info.hintsUsed === 1 ? '' : 's'}`)
-    if (info.solutionViewed) parts.push('after viewing the solution')
+    if (info.solutionViewed) parts.push('with help from the solution')
     onComplete?.({ score, detail: parts.join(' ') })
     if (!solvedLanguages.current.has(language)) {
       solvedLanguages.current.add(language)
@@ -519,7 +527,7 @@ function ChallengeWorkspace({
         </div>}
       </section>
 
-      <section className="challenge-work" aria-label="Your solution">
+      <section className={`challenge-work${building ? ' building' : ''}`} aria-label="Your solution">
         <div className="w-toolbar challenge-toolbar">
           {languages.length > 1 ? (
             <div className="w-pill-group" role="group" aria-label="Language">
@@ -533,6 +541,11 @@ function ChallengeWorkspace({
             <span className="chip outline">{LANGUAGE_LABELS[language]}</span>
           )}
           <span className="grow" />
+          {canBuild && !building && !confirmReset && (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => { setBuilding(true); sfx.flip() }} title="Arrange shuffled lines instead of typing. Counts as help.">
+              <Blocks size={14} /> Use blocks
+            </button>
+          )}
           {confirmReset ? (
             <span className="row wrap challenge-confirm" role="group" aria-label="Confirm reset">
               <span className="xsmall muted">Replace your {LANGUAGE_LABELS[language]} code with the starter?</span>
@@ -546,7 +559,15 @@ function ChallengeWorkspace({
           )}
         </div>
 
-        <CodeEditor
+        {building && (
+          <BlockBuilder
+            code={blockCode}
+            language={language}
+            onCancel={() => setBuilding(false)}
+            onUse={(built) => { if (!solved) viewedRef.current = true; setCode(built); setBuilding(false); sfx.success() }}
+          />
+        )}
+        {!building && <CodeEditor
           ref={editorRef}
           value={code}
           onChange={setCode}
@@ -558,7 +579,7 @@ function ChallengeWorkspace({
           minLines={standalone ? 14 : 10}
           label={`${LANGUAGE_LABELS[language]} solution for ${challenge.title}`}
           onFocus={language === 'python' ? () => loadPython().catch(() => {}) : undefined}
-        />
+        />}
 
         <div className="challenge-actions">
           {running ? (
@@ -600,7 +621,7 @@ function ChallengeWorkspace({
             <div>
               <strong>Solved.</strong> All {solvedInfo.total} tests pass in {LANGUAGE_LABELS[solvedInfo.language]}, in {formatDuration(solvedInfo.seconds)}.
               {solvedInfo.solutionViewed
-                ? ' You looked at the solution first, so come back in a few days and solve it from memory.'
+                ? ' You had help this time, so come back in a few days and solve it from memory.'
                 : solvedInfo.hintsUsed
                   ? ` You used ${solvedInfo.hintsUsed} hint${solvedInfo.hintsUsed === 1 ? '' : 's'}. Next time, try it with fewer.`
                   : ' No hints needed. Nicely done.'}

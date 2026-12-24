@@ -10,6 +10,7 @@ import { dueStamp, formatDuration, formatRelative } from '../lib/dates'
 import { answerText } from '../lib/answers'
 import { feedbackComplete } from '../lib/juice'
 import CountUp from '../components/CountUp'
+import MissionNext from '../components/MissionNext'
 import { todayLog, currentStreak } from '../lib/gamification'
 import { Inline } from '../components/RichText'
 
@@ -104,8 +105,8 @@ export default function Complete() {
             <div className="stat-note">{s.cards ? `${Math.round(s.seconds / Math.max(1, s.cards))}s per card` : 'no cards'}</div>
           </div>
           <div className="stat">
-            <div className="stat-label">XP</div>
-            <div className="stat-value">+<CountUp value={s.xp} /></div>
+            <div className="stat-label">Rover</div>
+            <div className="stat-value">+<CountUp value={s.xp} suffix=" m" /></div>
             <div className="stat-note">{streak > 1 ? `${streak}-day streak` : 'streak started'}</div>
           </div>
         </div>
@@ -122,13 +123,14 @@ export default function Complete() {
           </div>
           <div className="bar"><span style={{ width: `${Math.min(100, (today.reviews / settings.dailyGoal) * 100)}%` }} /></div>
         </div>
+        <MissionNext />
         <div className="row wrap">
           {due.due > 0 ? (
             <Link to="/study/review" className="btn btn-primary btn-lg">Keep going · {due.due} due <ArrowRight size={18} /></Link>
           ) : singleTopic && summaryHasNew(singleTopic, progress) ? (
             <Link to={`/study/topic/${singleTopic.id}`} className="btn btn-primary btn-lg"><RotateCcw size={18} /> Learn more {singleTopic.name}</Link>
           ) : (
-            <Link to="/" className="btn btn-primary btn-lg">Back to Today</Link>
+            <Link to="/" className="btn btn-primary btn-lg">Back to the mission</Link>
           )}
           {details.missed.length > 0 && <Link to="/study/mistakes" className="btn btn-lg">Review mistakes</Link>}
           {singleTopic?.lesson && <Link to={`/topic/${singleTopic.id}/explain`} className="btn btn-lg btn-ghost"><MessageSquareText size={18} /> Explain it</Link>}

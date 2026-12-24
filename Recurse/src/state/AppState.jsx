@@ -8,6 +8,8 @@ import { sanitizePack } from '../lib/packSchema'
 import { applyStudyDay, currentStreak, xpForReview } from '../lib/gamification'
 import { achievementTitle, newlyUnlocked } from '../lib/achievements'
 import { HISTORY_LIMIT, interviewXP } from '../lib/interview'
+import { configureHaptics } from '../lib/haptics'
+import { snapshot } from '../lib/journey'
 import { dayKey } from '../lib/dates'
 import { uid } from '../lib/random'
 import { callNumbers } from '../lib/subjects'
@@ -75,6 +77,7 @@ export function AppProvider({ children }) {
   const [communityPacks, setCommunityPacks] = useState(boot.communityPacks)
   const [lastSession, setLastSession] = useState(boot.lastSession)
   const [practice, setPractice] = useState(boot.practice)
+  const [journey, setJourney] = useState(boot.journey)
   const [toasts, setToasts] = useState([])
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const now = useNow()
@@ -108,6 +111,7 @@ export function AppProvider({ children }) {
   useEffect(() => persist(save.communityPacks(communityPacks)), [communityPacks, persist])
   useEffect(() => persist(save.lastSession(lastSession)), [lastSession, persist])
   useEffect(() => persist(save.practice(practice)), [practice, persist])
+  useEffect(() => persist(save.journey(journey)), [journey, persist])
 
   // Theme and accent. "system" defers to prefers-color-scheme in CSS; a custom accent is
   // computed for the active theme's light or dark mode. The resolved variables are cached
@@ -136,7 +140,8 @@ export function AppProvider({ children }) {
   useEffect(() => {
     configureSound({ on: settings.sound, level: settings.soundVolume })
     configureEffects(settings.effects)
-  }, [settings.sound, settings.soundVolume, settings.effects])
+    configureHaptics(settings.haptics)
+  }, [settings.sound, settings.soundVolume, settings.effects, settings.haptics])
 
   // Question text loads right after startup; screens that show questions wait for it.
   const [questionsReady, setQuestionsReady] = useState(questionsLoaded)
@@ -236,6 +241,7 @@ export function AppProvider({ children }) {
           days: {
             ...st.days,
             [key]: {
+              ...day,
               reviews: day.reviews + 1,
               correct: day.correct + (correct ? 1 : 0),
               newCards: day.newCards + (isNew ? 1 : 0),
@@ -267,8 +273,28 @@ export function AppProvider({ children }) {
     return record
   }, [apply])
 
+  /** Add XP and a study day without a card review. `counts` adds to the day's own counters. */
+  const creditDay = (st, at, xp, counts = {}) => {
+    const key = dayKey(at)
+    const day = { reviews: 0, correct: 0, newCards: 0, seconds: 0, xp: 0, ...(st.days?.[key] || {}) }
+    const next = { ...day, xp: day.xp + xp }
+    for (const [name, n] of Object.entries(counts)) next[name] = (day[name] || 0) + n
+    return { ...st, ...applyStudyDay(st, at), xp: (st.xp || 0) + xp, days: { ...st.days, [key]: next } }
+  }
+
   const markLessonRead = useCallback((packId) => updateTopic(packId, (t) => ({ ...t, lessonRead: true })), [updateTopic])
-  const passCheck = useCallback((packId, index) => updateTopic(packId, (t) => ({ ...t, checks: { ...t.checks, [index]: true } })), [updateTopic])
+  /** A lesson check answered correctly. The first pass per section counts toward today. */
+  const passCheck = useCallback((packId, index) => {
+    const at = new Date()
+    apply(({ progress: p, stats: st }) => {
+      const topic = topicOf(p, packId)
+      const first = !topic.checks?.[index]
+      return {
+        progress: { ...p, [packId]: { ...topic, checks: { ...topic.checks, [index]: true } } },
+        stats: creditDay(st, at, first ? 8 : 1, { checks: 1 })
+      }
+    })
+  }, [apply])
   // How many lesson sections the learner has opened with Continue, so a return visit picks up there.
   const reachSection = useCallback((packId, count) => updateTopic(packId, (t) => (count > (t.reached || 0) ? { ...t, reached: count } : t)), [updateTopic])
 
@@ -294,13 +320,6 @@ export function AppProvider({ children }) {
     })
     return xp
   }, [apply])
-
-  /** Add XP and a study day without a card review (activities, labs, challenges). */
-  const creditDay = (st, at, xp) => {
-    const key = dayKey(at)
-    const day = { reviews: 0, correct: 0, newCards: 0, seconds: 0, xp: 0, ...(st.days?.[key] || {}) }
-    return { ...st, ...applyStudyDay(st, at), xp: (st.xp || 0) + xp, days: { ...st.days, [key]: { ...day, xp: day.xp + xp } } }
-  }
 
   /** A lesson activity's goal was reached. First completion per section earns XP. */
   const recordActivity = useCallback((packId, sectionIndex, result = {}) => {
@@ -355,11 +374,49 @@ export function AppProvider({ children }) {
       const counter = kind === 'lab' ? 'labsDone' : 'challengesSolved'
       return {
         practice: { ...pr, [bucket]: { ...pr[bucket], [id]: entry } },
-        stats: { ...creditDay(st, at, xp), [counter]: (st[counter] || 0) + (prior?.solved ? 0 : 1), totalSeconds: (st.totalSeconds || 0) + Math.min(Math.max(0, seconds), 3600) }
+        stats: { ...creditDay(st, at, xp, kind === 'challenge' ? { solves: 1 } : {}), [counter]: (st[counter] || 0) + (prior?.solved ? 0 : 1), totalSeconds: (st.totalSeconds || 0) + Math.min(Math.max(0, seconds), 3600) }
       }
     })
     return xp
   }, [apply])
+
+  /** A pattern drill was cleared. Clean first tries come back later; misses come back soon. */
+  const recordDrill = useCallback((id, { firstTry = true } = {}) => {
+    const at = new Date()
+    let xp = 0
+    apply(({ practice: pr, stats: st, settings: se }) => {
+      const prior = pr.drills?.[id]
+      xp = prior ? 4 : firstTry ? 12 : 6
+      const entry = {
+        ...prior,
+        solved: prior?.solved || at.toISOString(),
+        last: at.toISOString(),
+        count: (prior?.count || 0) + 1,
+        misses: (prior?.misses || 0) + (firstTry ? 0 : 1),
+        card: schedule(prior?.card, firstTry ? Rating.Good : Rating.Again, { retention: se.desiredRetention, now: at })
+      }
+      return { practice: { ...pr, drills: { ...pr.drills, [id]: entry } }, stats: creditDay(st, at, xp, { drills: 1 }) }
+    })
+    return xp
+  }, [apply])
+
+  /** Change the mission, checklist or application list. `career` marks a career step for today. */
+  const updateJourney = useCallback((change, { career = false } = {}) => {
+    setJourney((j) => {
+      const next = { ...j, ...(typeof change === 'function' ? change(j) : change) }
+      return career ? { ...next, careerDay: dayKey(new Date()) } : next
+    })
+  }, [])
+
+  // One readiness reading per day, kept for the progress chart.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const key = dayKey(new Date())
+      const reading = snapshot({ practice, stats, journey })
+      if (JSON.stringify(journey.snapshots?.[key]) !== JSON.stringify(reading)) setJourney((j) => ({ ...j, snapshots: { ...j.snapshots, [key]: reading } }))
+    }, 600)
+    return () => clearTimeout(id)
+  }, [practice, stats, journey])
 
   /** Save a finished mock interview (see lib/interview) and award its XP. Returns the record. */
   const recordInterview = useCallback((interview) => {
@@ -472,6 +529,7 @@ export function AppProvider({ children }) {
     setCommunityPacks(data.communityPacks)
     setLastSession(data.lastSession)
     setPractice(data.practice)
+    setJourney(data.journey)
   }, [])
 
   // Another tab changed stored data: adopt it so this tab never writes stale state back.
@@ -509,6 +567,7 @@ export function AppProvider({ children }) {
     settings,
     lastSession,
     practice,
+    journey,
     toasts,
     shortcutsOpen,
     setShortcutsOpen,
@@ -527,6 +586,8 @@ export function AppProvider({ children }) {
     recordActivity,
     recordSandbox,
     recordPractice,
+    recordDrill,
+    updateJourney,
     recordInterview,
     updateProject,
     recordExam,

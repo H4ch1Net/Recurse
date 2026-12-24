@@ -1,5 +1,16 @@
 # Roadmap
 
+## Done in 4.0
+
+- New home: one mission a day, 10, 20 or 40 minutes, made of drills, recall, a problem and a career step
+- 82 pattern drills in 12 ladders (trace, fill the gap, find the bug, build from blocks, write it)
+- Lessons ask first and explain in a line or two; the full text is one tap away
+- Coding problems can be built from shuffled lines before writing them, and open in Python
+- Career tab: a five-stage hire checklist, an application list with deadlines, and space and rover teams
+- Space and Rover Software path, 10 rover problems, an embedded systems topic and a rover simulator project
+- New look (Night and Day), a rover that drives a meter per point, readiness over time
+- Installable app: shortcuts, vibration, and the whole app offline after one visit
+
 ## Done in 3.2
 
 - Lessons rebuilt for phones: a key idea per section, short text, one section at a time with

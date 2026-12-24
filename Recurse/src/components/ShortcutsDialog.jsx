@@ -4,10 +4,12 @@ const GROUPS = [
   {
     title: 'Anywhere',
     keys: [
-      ['T', 'Go to Today'],
+      ['T', 'Go to today’s mission'],
+      ['D', 'Start a set of drills'],
+      ['X', 'Go to Train'],
       ['P', 'Go to Paths'],
-      ['X', 'Go to Practice'],
-      ['L', 'Go to Library'],
+      ['C', 'Go to Career'],
+      ['L', 'Search every topic'],
       ['G', 'Open the glossary'],
       ['S', 'Go to Progress'],
       [',', 'Open Settings'],
@@ -15,9 +17,9 @@ const GROUPS = [
     ]
   },
   {
-    title: 'Today and Library',
+    title: 'Mission and library',
     keys: [
-      ['R', 'Start the daily review'],
+      ['R', 'Start the next mission step'],
       ['/', 'Search the library']
     ]
   },

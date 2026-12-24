@@ -4,24 +4,21 @@
 
 # Recurse
 
-**Learn it. Keep it. Show it.**
+**Learn it. Prove it. Get hired.**
 
-An interactive learning app built on spaced repetition. Short lessons with simulators and labs,<br />
-a Cisco IOS console, coding challenges in JavaScript and Python, quizzes, timed exams and projects,<br />
-organized into paths that take you from zero to the CCNA or a software engineering internship.
+A short daily mission of code drills, recall and real problems, with a checklist that runs from<br />
+qualified to hired. Installs on your phone, works offline, keeps everything on your device.
 
 **Live at [recurse-2ndl.netlify.app](https://recurse-2ndl.netlify.app)**
 
 [![CI](https://github.com/H4ch1Net/Recurse/actions/workflows/ci.yml/badge.svg)](https://github.com/H4ch1Net/Recurse/actions/workflows/ci.yml)
-![License: MIT](https://img.shields.io/badge/license-MIT-2843c4)
+![License: MIT](https://img.shields.io/badge/license-MIT-c2410c)
 ![React 19](https://img.shields.io/badge/React-19-149eca)
 ![Vite 8](https://img.shields.io/badge/Vite-8-646cff)
-![116 topics](https://img.shields.io/badge/topics-116-2843c4)
-![4,251 questions](https://img.shields.io/badge/questions-4251-2843c4)
-![41 console labs](https://img.shields.io/badge/console%20labs-41-2843c4)
-![121 challenges](https://img.shields.io/badge/challenges-121-2843c4)
-
-<img src="Recurse/docs/screenshots/today.png" alt="Recurse Today screen showing the daily plan, paths in progress and memory health" width="900" />
+![117 topics](https://img.shields.io/badge/topics-117-c2410c)
+![4,297 questions](https://img.shields.io/badge/questions-4297-c2410c)
+![41 console labs](https://img.shields.io/badge/console%20labs-41-c2410c)
+![131 challenges](https://img.shields.io/badge/challenges-131-c2410c)
 
 </div>
 
@@ -45,12 +42,17 @@ It runs entirely in the browser. There is no account and no tracking. Progress i
 
 | | |
 |---|---|
-| **What do you want to achieve?** | Pick a goal and follow its path: CCNA 200-301, Software Engineering Internship, Software Engineer, Python Developer, Computer Science Fundamentals, Web Development, Security Foundations or a Math Toolkit. Each path has ordered stages, labs, challenge sets, projects, a readiness score and a Recommended tab of optional outside resources, each with the reason it is worth adding. |
-| **116 topics, 4,251 questions** | Eleven subjects. CCNA covers every item in the 200-301 v1.1 blueprint across 38 topics with 1,658 questions, most of them built on real show output, plus troubleshooting and exam strategy. SWE covers every interview pattern, React, CI/CD and the cloud, testing, debugging, databases, APIs, system and object-oriented design, résumés, interviews and working on a team. |
+| **Daily mission** | Home is one plan for today, sized to 10, 20 or 40 minutes: drills, recall, a problem to write and one career step. Finish a step anywhere and the next one is a tap away. |
+| **Pattern drills** | 82 tap-to-answer Python drills in 12 ladders. Trace the output, fill the gap, find the bug, build it from blocks, then write it. Missed ones come back the next day, clean ones later. Every drill is executed by `npm run validate:drills`. |
+| **Hire checklist** | Five stages, from passing the screen to the interview. Items that the app can see track themselves, the rest are yours to tick. Includes an application list with deadlines and follow-ups, and a list of space and rover teams with what each one asks for. |
+| **A rover to drive** | Every point of XP is a meter. Your rover passes the ones that really drove on Mars and the Moon, from Sojourner to Opportunity. |
+| **An app on your phone** | Install it from the browser. It opens full screen, works offline after the first visit, and has shortcuts to drills, recall and the checklist. |
+| **What do you want to achieve?** | Pick a goal and follow its path: CCNA 200-301, Software Engineering Internship, Space and Rover Software, Software Engineer, Python Developer, Computer Science Fundamentals, Web Development, Security Foundations or a Math Toolkit. Each path has ordered stages, labs, challenge sets, projects, a readiness score and a Recommended tab of optional outside resources, each with the reason it is worth adding. |
+| **117 topics, 4,297 questions** | Eleven subjects. CCNA covers every item in the 200-301 v1.1 blueprint across 38 topics with 1,658 questions, most of them built on real show output, plus troubleshooting and exam strategy. SWE covers every interview pattern, React, CI/CD and the cloud, testing, debugging, databases, APIs, system and object-oriented design, résumés, interviews and working on a team. |
 | **Lessons built for a phone** | Every section opens with its key idea, keeps the reading short and puts the detail in pictures the app draws: tables, worked examples, flows, ladder diagrams of protocol exchanges, network topologies, packet header layouts, binary views of addresses and data structure diagrams. Lessons go one section at a time with a check and a Continue, extra depth waits under Go deeper, and nothing scrolls sideways at 360px. |
 | **38 interactive simulators** | Sorting, binary search, Big-O growth, BST, graph search, recursion trees, DP tables, logic gates, CPU scheduling, regex, HTTP, git, a Linux terminal, subnetting, the OSI model, TCP handshakes, MAC learning, STP elections, VLAN trunks, route lookup, ACLs, NAT, DHCP, IPv6 and OSPF cost, a Cisco wireless LAN controller GUI and a SQL lab running real SQLite, among others. They sit inside lessons and in the practice hub. |
 | **Cisco IOS console labs** | 41 labs in a simulated IOS CLI with abbreviations, `?` help, tab completion, `show` output and multi-device topologies. Build VLANs, trunks, EtherChannel, OSPF, HSRP, NAT, ACLs, port security and more, troubleshoot broken networks, and finish with two capstones that configure a branch router and an access switch from scratch. Each lab is checked live against its goals. |
-| **Coding challenges** | 121 problems in 17 sets that follow the patterns interviews use, solved in JavaScript or Python (Pyodide) against visible and hidden tests, with staged hints and a reference solution. |
+| **Coding challenges** | 131 problems in 18 sets that follow the patterns interviews use, solved in JavaScript or Python (Pyodide) against visible and hidden tests, with staged hints and a reference solution. |
 | **Nine question types** | Multiple choice, select all, put in order, match pairs, fill the blank, find the bug, type the answer, type the command (IOS, bash, git, SQL, Docker with abbreviation matching), and open recall. |
 | **Quizzes and exams** | A quiz gives feedback after each question. An exam is timed, lets you flag and jump between questions, and scores only at the end, weighted by the path's blueprint. Every answer feeds the review schedule. |
 | **Mock interviews** | Timed coding interviews (clarify, plan, code, test, wrap up), online assessments scored on hidden tests, and behavioral rounds with a live STAR checklist. A rubric review gives a verdict and feeds the SWE path's readiness. |
@@ -69,7 +71,7 @@ It runs entirely in the browser. There is no account and no tracking. Progress i
 | Subject | Topics |
 |---|---|
 | Programming (10) | Advanced Python, Asynchronous JavaScript, Intermediate Python, JavaScript Basics, Loops and Functions, Object-Oriented Programming, Python Basics, SQL Basics, TypeScript Basics, Variables and Types |
-| Computer Science (8) | Algorithms, Big-O and Complexity, Computer Architecture, Data Structures, How Code Runs, Number Systems and Data Representation, Operating Systems, System Design 101 |
+| Computer Science (9) | Algorithms, Big-O and Complexity, Computer Architecture, Data Structures, Embedded Systems, How Code Runs, Number Systems and Data Representation, Operating Systems, System Design 101 |
 | Software Engineering (32) | Arrays and Strings, Behavioral Interviews, Binary Search, Binary Trees and BSTs, Bit Manipulation, Clean Code, Concurrency and Async, Databases in Practice, Debugging, Design Patterns and SOLID, Dynamic Programming, Finding an Internship, Git in a Team, Graphs: BFS, DFS and Beyond, Greedy Algorithms and Intervals, Hash Maps and Sets, Heaps and Priority Queues, Linked Lists, Object-Oriented Design Interviews, Recursion and Backtracking, REST APIs in Practice, Resume, GitHub and Portfolio, Secure Coding for the Web, Shipping Code: CI/CD and the Cloud, Sliding Window, Stacks and Queues, System Design Interviews, Technical Interview Playbook, Testing Your Code, Tries, Union-Find and Prefix Sums, Two Pointers, Working as a Software Engineer |
 | Developer Tools (5) | Docker Basics, Git Basics, Linux Command Line, Python Tooling: Environments, Packaging and Quality, Regular Expressions |
 | Web (4) | Building Web APIs with Python, How the Web Works, HTML and CSS, React Fundamentals |
@@ -240,8 +242,8 @@ Run from the `Recurse/` directory.
 
 | Where | Keys |
 |---|---|
-| Anywhere | <kbd>T</kbd> Today, <kbd>P</kbd> Paths, <kbd>X</kbd> Practice, <kbd>L</kbd> Library, <kbd>S</kbd> Progress, <kbd>,</kbd> Settings, <kbd>?</kbd> list all shortcuts |
-| Today and Library | <kbd>R</kbd> start daily review, <kbd>/</kbd> search |
+| Anywhere | <kbd>T</kbd> Mission, <kbd>D</kbd> drills, <kbd>X</kbd> Train, <kbd>P</kbd> Path, <kbd>C</kbd> Career, <kbd>L</kbd> Library, <kbd>S</kbd> Progress, <kbd>,</kbd> Settings, <kbd>?</kbd> list all shortcuts |
+| Mission and Library | <kbd>R</kbd> start the next step, <kbd>/</kbd> search |
 | Studying | <kbd>A</kbd>-<kbd>F</kbd> choose, <kbd>1</kbd>-<kbd>9</kbd> place the next step in an order question, <kbd>Enter</kbd> submit or continue, <kbd>1</kbd>-<kbd>4</kbd> rate, <kbd>E</kbd> lesson excerpt, <kbd>Z</kbd> undo, <kbd>Esc</kbd> leave |
 
 ## Configuration
@@ -250,7 +252,7 @@ Everything is set in the app under **Settings** and stored locally.
 
 | Setting | Default | Notes |
 |---|---|---|
-| Daily goal | 20 reviews | Shown in the header and on Today |
+| Daily goal | 20 reviews | Reviews per day |
 | New cards per day | 15 | Limits new cards in the daily review. Studying a topic directly is not limited |
 | Session length | 12 cards | Missed cards are retried on top of this |
 | Target retention | 90% | Higher means shorter intervals and more reviews |

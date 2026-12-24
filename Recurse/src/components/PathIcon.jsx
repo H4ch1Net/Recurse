@@ -1,7 +1,7 @@
-import { Braces, Briefcase, ChartColumn, CircuitBoard, Cloud, Code, Cpu, Globe, GraduationCap, Network, Router, Shield, Sigma } from 'lucide-react'
+import { Braces, Briefcase, ChartColumn, CircuitBoard, Cloud, Code, Cpu, Globe, GraduationCap, Network, Orbit, Router, Shield, Sigma } from 'lucide-react'
 
 // Icon names a path's `icon` field may use.
-const ICONS = { network: Network, code: Code, cpu: Cpu, globe: Globe, shield: Shield, sigma: Sigma, braces: Braces, briefcase: Briefcase, chart: ChartColumn, circuit: CircuitBoard, cloud: Cloud, graduation: GraduationCap, router: Router }
+const ICONS = { network: Network, code: Code, cpu: Cpu, globe: Globe, shield: Shield, sigma: Sigma, braces: Braces, briefcase: Briefcase, chart: ChartColumn, circuit: CircuitBoard, cloud: Cloud, graduation: GraduationCap, router: Router, orbit: Orbit }
 
 /** A learning path's emblem: its icon on a tile in the path's color. */
 export default function PathIcon({ collection, size = 'md' }) {

@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <div className="page narrow">
       <div className="card">
-        <EmptyState art="lost" title="This card is missing from the drawer" action={<Link to="/" className="btn btn-primary">Go to Today</Link>}>
+        <EmptyState art="lost" title="This card is missing from the drawer" action={<Link to="/" className="btn btn-primary">Go to today’s mission</Link>}>
           The link may be old, or the pack it pointed to was removed.
         </EmptyState>
       </div>

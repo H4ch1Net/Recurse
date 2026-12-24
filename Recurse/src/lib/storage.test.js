@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
-import { KEYS, loadAll, migrateStorage, migrateV1, parseSnapshot, exportSnapshot, importSnapshot, resetStorage } from './storage'
+import { KEYS, STORAGE_VERSION, loadAll, migrateStorage, migrateV1, parseSnapshot, exportSnapshot, importSnapshot, resetStorage } from './storage'
 
 const v1 = {
   progress: {
@@ -44,7 +44,7 @@ describe('storage', () => {
     const data = loadAll()
     expect(data.stats.totalReviews).toBe(30)
     expect(data.user.onboardingComplete).toBe(true)
-    expect(localStorage.getItem(KEYS.version)).toBe('2')
+    expect(localStorage.getItem(KEYS.version)).toBe(String(STORAGE_VERSION))
     migrateStorage()
     expect(loadAll().stats.totalReviews).toBe(30)
   })
