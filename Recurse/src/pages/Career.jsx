@@ -110,7 +110,7 @@ function PasteForm({ onAdd, onClose }) {
   const found = parseApps(text)
   return (
     <Modal title="Paste a list" description="One per line: company, role, link." onClose={onClose}>
-      <textarea className="textarea" rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Lunar Outpost, Ground software intern, https://...'} aria-label="Applications to add" data-autofocus />
+      <textarea className="textarea" rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Company, Software intern, https://...'} aria-label="Applications to add" data-autofocus />
       <div className="row between"><span className="small subtle">{found.length ? `${found.length} found` : ''}</span><button type="button" className="btn btn-primary" disabled={!found.length} onClick={() => onAdd(found)}>Add {found.length || ''}</button></div>
     </Modal>
   )
@@ -168,6 +168,7 @@ function SpaceView({ journey, now, onTrack }) {
         <div className="grow"><h2 className="panel-title">Space and rover software path</h2><p className="xsmall subtle">What these teams ask for, in order, with a rover simulator to build</p></div>
         <ArrowRight size={16} />
       </Link>
+      <p className="muted">These are on site, so read them as what to aim for. Track one only if the location works for you.</p>
       <ul className="target-list">
         {SPACE.targets.map((t) => {
           const tracked = journey.apps.find((a) => a.targetId === t.id)
@@ -179,10 +180,10 @@ function SpaceView({ journey, now, onTrack }) {
               </div>
               <p className="small">{t.note}</p>
               <ul className="target-asks">{t.asks.map((a) => <li key={a}>{a}</li>)}{t.gpaText && <li>{t.gpaText}</li>}</ul>
-              <p className="xsmall subtle">{t.where} · {t.dueText}</p>
+              <p className="xsmall subtle">On site: {t.where} · {t.dueText}</p>
               <div className="row wrap">
                 <a href={t.url} target="_blank" rel="noreferrer" className="btn btn-sm">Read the posting <ExternalLink size={14} /></a>
-                {tracked ? <span className="stamp good">On your list</span> : <button type="button" className="btn btn-sm btn-primary" onClick={(e) => onTrack(t, e.currentTarget)}><Plus size={14} /> Track it</button>}
+                {tracked ? <span className="stamp good">On your list</span> : <button type="button" className="btn btn-sm" onClick={(e) => onTrack(t, e.currentTarget)}><Plus size={14} /> Track it</button>}
               </div>
             </li>
           )

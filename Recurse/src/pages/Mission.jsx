@@ -56,7 +56,7 @@ export default function Mission() {
   const ladder = currentLadder(practice)
   const climb = ladder ? ladderProgress(ladder, practice) : null
   const deadline = SPACE.targets
-    .filter((t) => t.due && daysUntil(t.due, now) >= 0 && !journey.apps.some((a) => a.targetId === t.id && a.status !== 'saved'))
+    .filter((t) => t.due && !t.onSite && daysUntil(t.due, now) >= 0 && !journey.apps.some((a) => a.targetId === t.id && a.status !== 'saved'))
     .sort((a, b) => a.due.localeCompare(b.due))[0]
 
   return (

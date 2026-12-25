@@ -143,7 +143,7 @@ export const CHECKLIST = [
     items: [
       { id: 'a-ten', title: 'Send 10 applications', count: ({ journey }) => [Math.min(10, sent(journey)), 10], to: '/career?view=apps' },
       { id: 'a-forty', title: 'Send 40 applications', count: ({ journey }) => [Math.min(40, sent(journey)), 40], to: '/career?view=apps' },
-      { id: 'a-space', title: 'Send 3 to space or robotics teams', count: ({ journey }) => [Math.min(3, (journey?.apps || []).filter((a) => a.space && isSent(a)).length), 3], to: '/career?view=space' },
+      { id: 'a-space', title: 'Compare yourself with what space teams ask for', why: 'Pick the one gap you can close this month. Apply where the location works.', to: '/career?view=space' },
       { id: 'a-people', title: 'Message 5 engineers about their work, not about a job', why: 'A referral gets a resume read. Ask one real question each.' },
       { id: 'a-events', title: 'Go to one hackathon, meetup or career fair', why: 'It is the fastest way to meet your first engineers.' }
     ]

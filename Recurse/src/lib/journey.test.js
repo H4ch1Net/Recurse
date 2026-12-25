@@ -71,7 +71,6 @@ describe('hire readiness', () => {
     const apps = [{ id: '1', status: 'saved', space: true }, { id: '2', status: 'applied', space: true }, { id: '3', status: 'closed' }]
     const items = hireReadiness(ctx({ journey: { ...EMPTY_JOURNEY, apps } })).stages.find((s) => s.id === 'apply').items
     expect(items.find((i) => i.item.id === 'a-ten').have).toBe(2)
-    expect(items.find((i) => i.item.id === 'a-space').have).toBe(1)
   })
   it('suggests an open item, and nothing once all are ticked', () => {
     expect(nextCareerItem(ctx())).toBeTruthy()
