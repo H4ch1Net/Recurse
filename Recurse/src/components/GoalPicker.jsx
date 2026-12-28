@@ -3,16 +3,16 @@ import { COLLECTIONS } from '../lib/collections'
 import { groupGoals } from '../lib/goals'
 import PathIcon from './PathIcon'
 
-/** "What do you want to achieve?": every goal as a toggle, grouped by kind. */
-export default function GoalPicker({ selected = [], onToggle, showTaglines = true }) {
+/** Every goal as a toggle, grouped by kind. `compact` drops the group blurbs so all of them fit a phone. */
+export default function GoalPicker({ selected = [], onToggle, showTaglines = true, compact = false }) {
   const chosen = new Set(selected)
   return (
-    <div className="goal-groups">
+    <div className={`goal-groups${compact ? ' compact' : ''}`}>
       {groupGoals(COLLECTIONS).map((group) => (
         <section key={group.kind} className="goal-group" aria-labelledby={`goal-group-${group.kind}`}>
           <div className="goal-group-head">
             <h2 className="list-title" id={`goal-group-${group.kind}`}>{group.title}</h2>
-            <p className="xsmall subtle">{group.blurb}</p>
+            {!compact && <p className="xsmall subtle">{group.blurb}</p>}
           </div>
           <div className="goal-grid">
             {group.paths.map((c) => (
@@ -22,7 +22,7 @@ export default function GoalPicker({ selected = [], onToggle, showTaglines = tru
                   <span className="list-title">{c.name}</span>
                   {showTaglines && <span className="xsmall subtle">{c.tagline}</span>}
                 </span>
-                {chosen.has(c.id) && <Check size={16} className="check" aria-hidden="true" />}
+                <span className="focus-check" aria-hidden="true">{chosen.has(c.id) && <Check size={14} strokeWidth={3} />}</span>
               </button>
             ))}
           </div>

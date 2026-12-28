@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useApp } from '../state/context'
 import { COLLECTIONS } from '../lib/collections'
 import { goalSubjects } from '../lib/goals'
@@ -9,7 +9,7 @@ import { sfx } from '../lib/sfx'
 import { celebrate } from '../lib/juice'
 import BrandMark from '../components/BrandMark'
 import GoalPicker from '../components/GoalPicker'
-import { FocusPick, MinutesPick } from '../components/StartPicks'
+import { MinutesPick } from '../components/StartPicks'
 
 /** First run: say what you want, say how long you have, go. Two taps, no reading. */
 export default function Onboarding() {
@@ -37,12 +37,11 @@ export default function Onboarding() {
         {step === 0 ? (
           <div className="stack-lg rise" key="goal">
             <h1 className="start-title">What are you going for?</h1>
-            <FocusPick goals={goals} onToggle={toggle} />
-            <details className="start-more">
-              <summary>Something else <ChevronDown size={16} /></summary>
-              <GoalPicker selected={goals} onToggle={toggle} showTaglines={false} />
-            </details>
-            <button type="button" className="btn btn-primary btn-go" disabled={!goals.length} onClick={() => { sfx.tap(); setStep(1) }}>Next <ArrowRight size={20} /></button>
+            <p className="muted">Pick as many as you like. You can change them any day under Path.</p>
+            <GoalPicker compact showTaglines={false} selected={goals} onToggle={toggle} />
+            <div className="start-next">
+              <button type="button" className="btn btn-primary btn-go" onClick={() => { sfx.tap(); setStep(1) }}>{goals.length ? 'Next' : 'Just exploring'} <ArrowRight size={20} /></button>
+            </div>
           </div>
         ) : (
           <div className="stack-lg rise" key="time">

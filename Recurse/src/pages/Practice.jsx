@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Check, ChevronLeft, Code, FileCheck2, FlaskConical, MessagesSquare, MousePointerClick, Repeat, Shuffle, Terminal, Timer, Wrench, Zap } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronLeft, Code, Database, FileCheck2, FlaskConical, MessagesSquare, MousePointerClick, Repeat, Shuffle, Terminal, Timer, TriangleAlert, Wrench, Zap } from 'lucide-react'
 import { useApp } from '../state/context'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { ACTIVITY_GROUPS } from '../activities/catalog'
@@ -212,16 +212,22 @@ function Quizzes() {
 
 /** Train: pick a way to practice. Coding first, then talking, then everything else. */
 function Hub({ practice, due, now }) {
+  const { packs, progress, settings, stats, summaries } = useApp()
+  const cards = dueSummary(packs, progress, settings, stats, now).due
+  const mistakes = packs.reduce((sum, p) => sum + (summaries.get(p.id)?.mistakes || 0), 0)
   const ladder = currentLadder(practice)
   const climb = ladder && ladderProgress(ladder, practice)
   const cleared = Object.keys(practice.drills || {}).length
   const solved = Object.keys(practice.challenges || {}).length
   const mocks = (practice.interviews || []).length
   const more = [
-    { to: '/practice?tab=quizzes', icon: Shuffle, title: 'Quick recall', note: 'Cards and quizzes' },
-    { to: '/practice/activity/sql-lab', icon: FileCheck2, title: 'SQL lab', note: 'Real queries, real data' },
+    { to: '/study/review', icon: Repeat, title: 'Daily review', note: cards ? `${cards} cards due` : 'New cards, nothing due' },
+    ...(mistakes ? [{ to: '/study/mistakes', icon: TriangleAlert, title: 'Fix mistakes', note: `${mistakes} to clear` }] : []),
+    { to: '/practice?tab=quizzes', icon: FileCheck2, title: 'Quizzes and exams', note: 'Timed practice exams and recall roulette' },
+    { to: '/practice/activity/sql-lab', icon: Database, title: 'SQL lab', note: 'Real queries, real data' },
     { to: '/practice?tab=activities', icon: MousePointerClick, title: 'Simulators', note: 'See algorithms run' },
-    { to: '/practice?tab=labs', icon: Terminal, title: 'Cisco labs', note: `${CONSOLE_LABS.length} console labs` }
+    { to: '/practice?tab=labs', icon: Terminal, title: 'Cisco labs', note: `${CONSOLE_LABS.length} console labs` },
+    { to: '/library', icon: BookOpen, title: 'All topics', note: `${packs.length} topics, with math, science, history and languages` }
   ]
   return (
     <div className="page train-page">

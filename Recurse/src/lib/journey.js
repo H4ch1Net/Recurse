@@ -196,13 +196,14 @@ export const MISSION_LENGTHS = [
 ]
 
 const RECALL_CARDS = 8
-const lessonStep = (lesson, log) => ({ kind: 'lesson', title: lesson.name, note: 'One new idea at a time', to: `/topic/${lesson.id}/lesson`, ref: lesson.id, goal: (log.checks || 0) + 3 })
+const lessonStep = (lesson, log) => ({ kind: 'lesson', title: lesson.name, note: lesson.path || 'One new idea at a time', to: `/topic/${lesson.id}/lesson`, ref: lesson.id, goal: (log.checks || 0) + 3 })
 
 /**
  * Today's plan. Built once a day and stored, so it does not shift under you while you work.
  * `prior` is an earlier plan for the same day: its steps are kept, so a longer or shorter
  * mission never asks for something already finished.
- * ctx: { practice, stats, journey, now, due: { due, newToday }, lesson: { id, name } | null }
+ * New goals swap in a lesson from them, unless today's lesson is already done.
+ * ctx: { practice, stats, journey, now, goals, due: { due, newToday }, lesson: { id, name, path } | null }
  */
 export function buildMission(minutes, ctx, prior = null) {
   const { practice, stats, journey, now, due, lesson } = ctx
@@ -211,7 +212,7 @@ export function buildMission(minutes, ctx, prior = null) {
   const log = stats?.days?.[day] || {}
   const steps = []
   for (const kind of plan.steps) {
-    const kept = prior?.day === day && prior.steps.find((s) => s.kind === kind)
+    const kept = prior?.day === day && prior.steps.find((s) => s.kind === kind && !(s.kind === 'lesson' && prior.goals !== ctx.goals && (log.checks || 0) < s.goal))
     if (kept) {
       steps.push(kept)
       continue
@@ -242,7 +243,7 @@ export function buildMission(minutes, ctx, prior = null) {
       else if (item) steps.push({ kind, title: item.title, note: 'One step toward hired', to: '/career', ref: item.id })
     }
   }
-  return { day, minutes: plan.minutes, steps, doneAt: null }
+  return { day, minutes: plan.minutes, goals: ctx.goals, steps, doneAt: null }
 }
 
 /** Steps with a live `done`, the next open step, and whether the whole mission is finished. */

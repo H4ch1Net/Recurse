@@ -4,8 +4,8 @@ import { X } from 'lucide-react'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Accessible dialog: focus moves in and is trapped, Escape closes, focus returns on close. */
-export default function Modal({ title, description, onClose, children, actions, wide = false, dismissable = true }) {
+/** Accessible dialog: focus moves in and is trapped, Escape closes, focus returns on close. `sticky` keeps the buttons in view while a long body scrolls. */
+export default function Modal({ title, description, onClose, children, actions, wide = false, sticky = false, dismissable = true }) {
   const ref = useRef(null)
   const titleId = useId()
   const descId = useId()
@@ -50,7 +50,7 @@ export default function Modal({ title, description, onClose, children, actions, 
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && dismissable && onClose?.()}>
       <div
         ref={ref}
-        className={`modal${wide ? ' wide' : ''}`}
+        className={`modal${wide ? ' wide' : ''}${sticky ? ' sticky-actions' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

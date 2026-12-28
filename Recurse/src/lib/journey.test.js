@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHECKLIST, EMPTY_JOURNEY, ROVERS, appNeedingAction, buildMission, daysUntil, formatDistance, hireReadiness, missionStatus, nextCareerItem, parseApps, traverse, weekLog } from './journey'
 import { LADDERS, blocksCorrect, buildDrillSet, currentLadder, dueDrills, ladderProgress, nextWrite } from './ladders'
 import { dayKey } from './dates'
+import { takeTurns } from './goals'
 import SPACE from '../data/space.json'
 
 const now = new Date('2027-01-13T15:00:00')
@@ -110,6 +111,19 @@ describe('daily mission', () => {
     const long = buildMission(20, after, short)
     expect(missionStatus(long, after)).toMatchObject({ count: 2, next: { kind: 'code' } })
     expect(buildMission(20, after, { ...short, day: '2027-01-12' }).steps[0].goal).toBe(10)
+  })
+  it('swaps in a lesson from new goals, but not one already done', () => {
+    const first = buildMission(40, ctx({ goals: 'swe-internship' }))
+    const changed = { goals: 'ccna', lesson: { id: 'subnetting', name: 'Subnetting', path: 'CCNA 200-301' } }
+    const lesson = (m) => m.steps.find((s) => s.kind === 'lesson')
+    expect(lesson(buildMission(40, ctx(changed), first))).toMatchObject({ ref: 'subnetting', note: 'CCNA 200-301' })
+    expect(lesson(buildMission(40, ctx({ ...changed, stats: { days: { [day]: { checks: 3 } } } }), first)).ref).toBe('hash-maps')
+  })
+  it('takes turns between goals, one a day', () => {
+    const on = (d) => takeTurns(['swe', 'ccna', 'math'], new Date(2027, 0, d, 22))
+    expect(new Set([on(1), on(2), on(3)]).size).toBe(3)
+    expect(on(4)).toBe(on(1))
+    expect(takeTurns([])).toBeNull()
   })
   it('draws the week from Monday', () => {
     const week = weekLog({ missionDays: { [day]: true } }, { days: { '2027-01-11': { xp: 20 } } }, now)

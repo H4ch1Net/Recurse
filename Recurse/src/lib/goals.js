@@ -10,9 +10,26 @@ export const GOAL_GROUPS = [
 
 export const KIND_LABELS = { career: 'Career', certification: 'Certification', school: 'Degree companion', foundation: 'Foundations' }
 
+// The two goals the daily mission is built around come first in every list.
+const FIRST = ['swe-internship', 'space-robotics-software']
+const rank = (c) => (FIRST.includes(c.id) ? FIRST.indexOf(c.id) : FIRST.length)
+
+/** Paths with the main goals first and everything else in its usual order. */
+export function focusFirst(collections) {
+  return [...collections].sort((a, b) => rank(a) - rank(b))
+}
+
 /** Paths grouped by kind, in GOAL_GROUPS order, leaving out empty groups. */
 export function groupGoals(collections) {
-  return GOAL_GROUPS.map((group) => ({ ...group, paths: collections.filter((c) => (c.kind || 'foundation') === group.kind) })).filter((g) => g.paths.length > 0)
+  const sorted = focusFirst(collections)
+  return GOAL_GROUPS.map((group) => ({ ...group, paths: sorted.filter((c) => (c.kind || 'foundation') === group.kind) })).filter((g) => g.paths.length > 0)
+}
+
+/** With several goals, each day's lesson comes from the next one, so none is left behind. */
+export function takeTurns(options, now = new Date()) {
+  if (!options.length) return null
+  const day = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000)
+  return options[day % options.length]
 }
 
 /** The subjects a set of goals touches, used to suggest topics and tailor Today. */

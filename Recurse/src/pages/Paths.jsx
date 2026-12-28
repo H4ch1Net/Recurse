@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, BookOpen, Clock, Target } from 'lucide-react'
 import { useApp } from '../state/context'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -51,6 +51,8 @@ export default function Paths() {
     return [collection.id, { collection, ready, topics, started, next: nextTopic(collection, packMap, summaries) }]
   })), [packMap, summaries, practice])
   const goals = user.goals || []
+  const [params] = useSearchParams()
+  const [choosing, setChoosing] = useState(goals.length === 0 || params.has('change'))
   const goalSet = new Set(goals)
 
   const toggle = (id) => {
@@ -70,12 +72,12 @@ export default function Paths() {
         <Link to="/library" className="btn"><BookOpen size={16} /> All topics</Link>
       </div>
 
-      <details className="card goal-chooser" open={goals.length === 0}>
+      <details className="card goal-chooser" open={choosing} onToggle={(e) => setChoosing(e.currentTarget.open)}>
         <summary className="row between">
           <span className="list-title">{goals.length ? `Your goals: ${goals.map((id) => rows.get(id)?.collection.short).filter(Boolean).join(', ')}` : 'Choose your goals'}</span>
-          <span className="small subtle">{goals.length ? 'Change' : `${COLLECTIONS.length} goals`}</span>
+          <span className="btn btn-sm">{choosing ? 'Done' : goals.length ? 'Change goals' : 'Choose'}</span>
         </summary>
-        <GoalPicker selected={goals} onToggle={toggle} showTaglines={false} />
+        <GoalPicker compact selected={goals} onToggle={toggle} showTaglines={false} />
       </details>
 
       {goals.length > 0 && (

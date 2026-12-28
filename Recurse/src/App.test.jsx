@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { COLLECTIONS } from './lib/collections'
 import { KEYS, migrateStorage } from './lib/storage'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -67,6 +68,17 @@ describe('first run', () => {
     expect(document.querySelectorAll('.mission-step')).toHaveLength(4)
     expect(document.querySelector('.modal')).toBeNull()
   })
+
+  it('shows every path up front and uses the ones picked', async () => {
+    await open('/')
+    expect(document.querySelector('details')).toBeNull()
+    expect([...document.querySelectorAll('.goal-option')].map((b) => b.textContent)).toEqual(expect.arrayContaining(COLLECTIONS.map((c) => c.name)))
+    expect(document.querySelectorAll('.goal-option')).toHaveLength(COLLECTIONS.length)
+    await click(find('CCNA 200-301'))
+    await click(find('Next'))
+    await click(find('Start my first mission'))
+    expect(document.querySelectorAll('.path-chips a')).toHaveLength(2)
+  })
 })
 
 describe('someone with progress from the last version', () => {
@@ -74,6 +86,8 @@ describe('someone with progress from the last version', () => {
     returning()
     await open('/')
     expect(text()).toMatch(/Recurse is new/)
+    expect(document.querySelectorAll('.modal .goal-option')).toHaveLength(COLLECTIONS.length)
+    expect([...document.querySelectorAll('.modal .goal-option[aria-pressed="true"]')].map((b) => b.textContent)).toEqual(['Software Engineering Internship', 'CCNA 200-301'])
     await click(find('Show me today'))
     expect(document.querySelector('.modal')).toBeNull()
     expect(host.querySelector('.traverse-distance').textContent).toBe('2.50 km')
@@ -81,6 +95,14 @@ describe('someone with progress from the last version', () => {
     expect(JSON.parse(localStorage.getItem(KEYS.user)).goals).toEqual(['swe-internship', 'ccna'])
     expect(JSON.parse(localStorage.getItem(KEYS.practice)).challenges.fizzbuzz.count).toBe(1)
     expect(JSON.parse(localStorage.getItem(KEYS.settings)).lessonFlow).toBe('quick')
+  })
+
+  it('changes goals on the Path tab without the list folding away', async () => {
+    returning()
+    await open('/paths?change')
+    await click(document.querySelector('.goal-option[aria-pressed="true"]'))
+    expect(document.querySelector('.goal-chooser').open).toBe(true)
+    expect(document.querySelectorAll('.goal-option[aria-pressed="true"]')).toHaveLength(0)
   })
 
   const routes = ['/practice', '/practice?tab=challenges', '/practice?tab=labs', '/practice?tab=activities', '/practice?tab=quizzes', '/drills', '/drills/maps', '/drills/run', '/career', '/career?view=apps', '/career?view=space', '/stats', '/stats?tab=topics', '/settings', '/paths', '/path/swe-internship', '/path/space-robotics-software', '/library', '/topic/embedded-systems', '/topic/swe-hash-maps/lesson', '/topic/swe-hash-maps/lesson?view=full', '/practice/challenge/rover-commands', '/practice/interview', '/project/rover-simulator', '/portfolio']

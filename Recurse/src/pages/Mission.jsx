@@ -15,6 +15,9 @@ import SPACE from '../data/space.json'
 import Traverse from '../components/Traverse'
 import InstallCard from '../components/InstallCard'
 import WhatsNew from '../components/WhatsNew'
+import PathIcon from '../components/PathIcon'
+import { COLLECTIONS } from '../lib/collections'
+import { focusFirst } from '../lib/goals'
 
 const ICONS = { drills: Zap, recall: Repeat, code: Code, career: Briefcase, lesson: BookOpen }
 
@@ -35,7 +38,7 @@ function Week({ days }) {
 /** Home: today's mission, the rover, and how close you are to hired. */
 export default function Mission() {
   useDocumentTitle('Mission')
-  const { stats, practice, journey, updateSettings, updateJourney, now } = useApp()
+  const { stats, practice, journey, user, updateSettings, updateJourney, now } = useApp()
   const { steps, next, done, count, mission, minutes, today } = useMission({ create: true })
   const navigate = useNavigate()
   useHotkeys({ r: () => next && navigate(next.to), Enter: () => { if (!next || document.activeElement !== document.body) return false; navigate(next.to) } })
@@ -54,6 +57,7 @@ export default function Mission() {
   const week = weekLog(journey, stats, now)
   const ready = hireReadiness({ practice, stats, journey })
   const ladder = currentLadder(practice)
+  const paths = focusFirst(COLLECTIONS).filter((c) => (user.goals || []).includes(c.id))
   const climb = ladder ? ladderProgress(ladder, practice) : null
   const deadline = SPACE.targets
     .filter((t) => t.due && !t.onSite && daysUntil(t.due, now) >= 0 && !journey.apps.some((a) => a.targetId === t.id && a.status !== 'saved'))
@@ -115,6 +119,15 @@ export default function Mission() {
             ))}
           </div>
         </Link>
+
+        <section className="panel your-paths" aria-labelledby="your-paths">
+          <div className="row between"><h2 className="panel-title" id="your-paths">{paths.length ? 'Your paths' : 'Pick a path'}</h2><Link to="/paths?change" className="btn btn-sm">{paths.length ? 'Change' : 'Choose'}</Link></div>
+          {paths.length > 0 && (
+            <div className="row wrap path-chips">
+              {paths.map((c) => <Link key={c.id} to={`/path/${c.id}`} className="path-badge" style={{ '--hue': c.hue }}><PathIcon collection={c} size="sm" /> {c.name}</Link>)}
+            </div>
+          )}
+        </section>
 
         {ladder && (
           <Link to={`/drills/${ladder.id}`} className="panel panel-link climb-panel">
