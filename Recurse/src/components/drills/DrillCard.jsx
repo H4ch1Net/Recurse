@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, Plus, RotateCcw, X } from 'lucide-react'
+import { useChoiceKeys } from '../../hooks/useHotkeys'
 import { highlight } from '../../lib/highlight'
 import { DRILL_KINDS, blocksCorrect } from '../../lib/ladders'
 import { shuffle } from '../../lib/random'
@@ -162,6 +163,8 @@ export default function DrillCard({ drill, given, combo = 0, onDone }) {
   const [missed, setMissed] = useState(false)
   const [settled, setSettled] = useState(false)
   const nextRef = useRef(null)
+  const rootRef = useRef(null)
+  useChoiceKeys(rootRef, '.drill-option, .drill-kind-bug button.drill-line, .drill-block', { submit: '.drill-next, .drill-build-actions .btn-primary' })
 
   const settle = (right, el) => {
     if (right) feedbackCorrect(el, { combo })
@@ -180,7 +183,7 @@ export default function DrillCard({ drill, given, combo = 0, onDone }) {
   const correct = settled && !missed
 
   return (
-    <div className="drill">
+    <div className={`drill drill-kind-${drill.kind}`} ref={rootRef}>
       <div className="drill-kind">{DRILL_KINDS[drill.kind]}</div>
       <h1 className="drill-prompt">{drill.prompt}</h1>
       {given && <p className="small muted drill-given">{given}</p>}

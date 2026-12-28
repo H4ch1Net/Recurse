@@ -100,7 +100,7 @@ export default function Portfolio() {
         if (!list.length) return null
         return (
           <section key={id} style={{ marginTop: 'var(--s-8)' }}>
-            <div className="section-head"><h2 className="section-title"><Icon size={18} style={{ verticalAlign: '-3px' }} /> {title}</h2><span className="callno">{list.length} projects</span></div>
+            <div className="section-head"><h2 className="section-title"><Icon size={18} style={{ verticalAlign: '-3px' }} /> {title}</h2><span className="callno">{list.length} {list.length === 1 ? 'project' : 'projects'}</span></div>
             <div className="practice-grid">
               {list.map((p) => {
                 const entry = practice.projects?.[p.id]

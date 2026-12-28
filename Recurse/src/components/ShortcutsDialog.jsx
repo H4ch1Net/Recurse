@@ -24,6 +24,14 @@ const GROUPS = [
     ]
   },
   {
+    title: 'Drills and quick lessons',
+    keys: [
+      ['1 to 9', 'Pick an answer, a line or a block'],
+      ['A to D', 'Pick an answer in a quick lesson'],
+      ['Enter', 'Run it, or go on']
+    ]
+  },
+  {
     title: 'While studying',
     keys: [
       ['A to F', 'Choose an answer (toggle for select-all)'],

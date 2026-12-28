@@ -332,7 +332,7 @@ export default function Lesson() {
               )}
               <Link to="/approach" className="mode-banner small">
                 <span className="mode-icon sm"><ModeIcon mode={mode} size={14} /></span>
-                <span className="grow"><strong>{mode.label}:</strong> {mode.id === 'balanced' ? 'each section ends with a question. Answer from memory before scrolling back.' : mode.changes[0]}.</span>
+                <span className="grow"><strong>{mode.label}:</strong> {mode.id === 'balanced' ? 'each section ends with a question. Answer from memory before scrolling back' : mode.changes[0]}.</span>
                 <span className="xsmall subtle hide-mobile">Change</span>
               </Link>
             </header>

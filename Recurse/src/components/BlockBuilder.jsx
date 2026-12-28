@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Plus, RotateCcw } from 'lucide-react'
+import { useChoiceKeys } from '../hooks/useHotkeys'
 import { highlight } from '../lib/highlight'
 import { shuffle } from '../lib/random'
 import { sfx } from '../lib/sfx'
@@ -14,8 +15,10 @@ export default function BlockBuilder({ code, language, onUse, onCancel }) {
   const line = (text) => <span dangerouslySetInnerHTML={{ __html: highlight(text, language) }} />
   const step = Math.min(...pool.map((b) => b.text.length - b.text.trimStart().length).filter(Boolean), 4)
   const full = order.length === pool.length
+  const ref = useRef(null)
+  useChoiceKeys(ref, '.drill-block', { submit: '.drill-build-actions .btn-primary' })
   return (
-    <div className="block-builder">
+    <div className="block-builder" ref={ref}>
       <div className="drill-code drill-build" aria-label="Your program">
         {!order.length && <p className="drill-build-empty">Tap the lines in the order they should run. The tests decide if it works.</p>}
         {order.map((id, i) => (

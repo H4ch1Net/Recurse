@@ -32,6 +32,7 @@ async function open(path) {
 
 const text = () => document.body.textContent
 const find = (label) => [...document.querySelectorAll('button, a')].find((b) => b.textContent.trim().startsWith(label))
+const press = (key) => act(async () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })))
 const click = (el) => act(async () => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))
 
 function returning() {
@@ -102,6 +103,28 @@ describe('a set of drills', () => {
     }
     await act(() => new Promise((r) => setTimeout(r, 700)))
     expect(Object.keys(JSON.parse(localStorage.getItem(KEYS.practice)).drills).length).toBeGreaterThan(1)
+  })
+})
+
+describe('keyboard only', () => {
+  it('answers a drill with a number and goes on with Enter', async () => {
+    returning()
+    await open('/drills/run?ladder=loops')
+    await press('1')
+    expect(document.querySelector('.drill-option:disabled, .drill-line:disabled')).toBeTruthy()
+    await press('Enter')
+    expect(document.querySelector('.drill-verdict')).toBeNull()
+  })
+
+  it('picks answer C in a quick lesson instead of opening Career', async () => {
+    returning()
+    await open('/topic/swe-hash-maps/lesson')
+    await press('c')
+    expect(document.querySelector('.quick-answer')).toBeTruthy()
+    await press('c')
+    const title = document.querySelector('.quick-title').textContent
+    await press('Enter')
+    expect(document.querySelector('.quick-title').textContent).not.toBe(title)
   })
 })
 

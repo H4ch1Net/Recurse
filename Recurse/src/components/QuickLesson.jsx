@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, BookOpenText, Check, ChevronDown, CircleCheck, CircleX, FlaskConical, Lightbulb, TriangleAlert, X } from 'lucide-react'
 import { useApp } from '../state/context'
+import { useChoiceKeys } from '../hooks/useHotkeys'
 import { shuffle } from '../lib/random'
 import { visualList } from '../lib/visuals'
 import { topicOf } from '../lib/progress'
@@ -56,6 +57,8 @@ export default function QuickLesson({ pack, lesson, onFull }) {
   const [combo, setCombo] = useState(0)
   const section = lesson.sections[index]
   const done = index >= total
+  const ref = useRef(null)
+  useChoiceKeys(ref, '.quick-ask .choice', { letters: true, submit: '.quick-answer > .drill-next' })
 
   if (done) {
     const next = [...challengesForTopic(pack.id).map((c) => ({ to: `/practice/challenge/${c.id}`, title: c.title })), ...labsForTopic(pack.id).map((l) => ({ to: `/practice/lab/${l.id}`, title: l.title }))]
@@ -104,7 +107,7 @@ export default function QuickLesson({ pack, lesson, onFull }) {
   }
 
   return (
-    <div className="quick" key={index}>
+    <div className="quick" key={index} ref={ref}>
       <header className="run-head">
         <Link to={`/topic/${pack.id}`} className="icon-btn" aria-label={`Leave ${pack.name}`}><X size={20} /></Link>
         <div className="run-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} aria-label="Lesson progress">
@@ -117,7 +120,7 @@ export default function QuickLesson({ pack, lesson, onFull }) {
       {section.check && (
         <>
           {!answered && <p className="xsmall subtle quick-guess">Take a guess first. Being wrong here helps you remember.</p>}
-          <Ask check={section.check} picked={picked} onPick={choose} />
+          <div className="quick-ask"><Ask check={section.check} picked={picked} onPick={choose} /></div>
         </>
       )}
       {answered && (
